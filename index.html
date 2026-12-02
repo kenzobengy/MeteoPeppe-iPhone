@@ -576,6 +576,7 @@ body[data-sky=night] .rnc{color:#d9d0ff!important}
 body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 .rl1 em{margin-left:4px}.rl1 .rfc+em{margin-left:2px}.rl1 b.rnow+em{margin-left:auto}
 .rwarn{font-style:normal;color:#c25c00;font-weight:800}
+.mver{margin:6px 4px 2px;font-size:11.5px;color:var(--mut);text-align:center}
 </style>
 </head>
 <body>
@@ -640,6 +641,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
     <button data-menu="radar" role="menuitem"><i>📡</i><span>Radar della pioggia<small>dove piove adesso, ultime 2 ore</small></span></button>
     <button data-menu="pag" role="menuitem"><i>🏅</i><span>Pagella delle fonti<small>chi ci azzecca di più nella tua zona</small></span></button>
     <button data-menu="info" role="menuitem"><i>ℹ️</i><span>Fonti e informazioni</span></button>
+    <p class="mver" id="mver"></p>
   </div>
 </div>
 <nav>
@@ -647,7 +649,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=39;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=40;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -696,6 +698,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
+const APP_VER='V40'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'Tennis serale',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1717,7 +1720,7 @@ function radarSlot(){
 /* pop-up della mappa: base cartografica + radar animato delle ultime 2 ore */
 // cartina sotto il radar: OpenStreetMap nell'app e sul sito; aprendo il file dal computer OpenStreetMap la blocca, quindi lì si usa Esri
 const MAP_FILE=location.protocol==='file:'&&!window.MeteoApp;
-const RVZMAX=9; // oltre, il radar gratuito (dettaglio massimo livello 7) diventa troppo sfocato per essere utile
+const RVZMAX=10; // oltre, il radar gratuito (dettaglio massimo livello 7) diventa troppo sfocato per essere utile
 const OSMT=(z,x,y)=>MAP_FILE?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 let rvAnim=null;
 async function openRadar(p){
@@ -1749,7 +1752,8 @@ async function openRadar(p){
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  map.addEventListener('touchstart',e=>{if(e.touches.length===2){p0=dist(e.touches);sc=1;e.preventDefault()}
   else if(e.touches.length===1&&!e.target.closest('button')){const now=Date.now();if(now-lastTap<300){zoom(1);e.preventDefault()}lastTap=now}},{passive:false});
- map.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();sc=Math.max(0.4,Math.min(5,dist(e.touches)/p0));$('rvlay').style.transform=`scale(${sc})`}},{passive:false});
+ map.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();sc=Math.max(rz<=7?1:0.4,Math.min(rz>=RVZMAX?1:5,dist(e.touches)/p0));$('rvlay').style.transform=`scale(${sc})`;
+  if(rz>=RVZMAX&&dist(e.touches)/p0>1.15){const t=$('rvmax');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}}},{passive:false});
  map.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){const d=Math.round(Math.log2(sc));p0=null;$('rvlay').style.transform='';if(d)zoom(d)}});
  map.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1:-1)},{passive:false});
  try{const m=await rvFrames();if(!m.past.length)throw new Error('nessun dato');
@@ -2090,7 +2094,7 @@ function closeSearch(){$('ssheet').hidden=true;$('res').innerHTML='';$('q').valu
 function renderAddCur(){const el=$('addcur');if(!place||favs.some(f=>key(f)===key(place))){el.innerHTML='';return}
  el.innerHTML=`<button id="addcurb">☆ Aggiungi «${esc(place.name)}»</button>`;
  $('addcurb').onclick=()=>{favs.push({name:place.name,lat:place.lat,lon:place.lon,admin:place.admin||'',kind:place.kind||''});store.set('favs',favs);renderChips();renderAddCur();toast(`★ ${place.name} aggiunta ai preferiti`);if(view==='z')renderZones()}}
-function openMenu(){closeSearch();$('msheet').hidden=false}
+function openMenu(){$('mver').textContent=`🧙 Meteo Peppe ${APP_VER} · ${window.MP_IOS?'iPhone':window.MP_WEB?'computer':'Android'}`;closeSearch();$('msheet').hidden=false}
 function closeMenu(){$('msheet').hidden=true}
 function closeSheet(){if(X)closeX(true);if(!$('fsheet').hidden)closeSfera();closeSearch();closeMenu();if(!$('pop').hidden&&$('pop')._close)$('pop')._close()}
 function goSettings(anchor){setView('s');if(anchor)setTimeout(()=>{const el=$(anchor);el&&el.scrollIntoView({block:'start'});window.scrollBy(0,-10)},60)}
