@@ -632,7 +632,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 <div id="msheet" class="msheet-wrap" hidden>
   <div class="msheet" role="menu" aria-label="Menu">
     <button data-menu="set" role="menuitem"><i>⚙️</i><span>Impostazioni<small>fasce orarie, modelli meteo, luogo all'avvio</small></span></button>
-    <button data-menu="rules" role="menuitem"><i>🎯</i><span>Le mie fasce importanti<small>lavoro, tennis, sabato · soglia vento</small></span></button>
+    <button data-menu="rules" role="menuitem"><i>🎯</i><span>Le mie fasce importanti<small>lavoro, sport, sabato · soglia vento</small></span></button>
     <button data-menu="cal" role="menuitem" class="andonly"><i>📅</i><span>Calendari<small>avvisi sugli impegni</small></span></button>
     <button data-menu="sfera" role="menuitem"><i>🔮</i><span>Sfera di cristallo<small>che tempo farà nei giorni del tuo viaggio</small></span></button>
     <button data-menu="refresh" role="menuitem"><i>↻</i><span>Aggiorna adesso<small id="lastupd">—</small></span></button>
@@ -649,7 +649,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=40;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=41;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -698,11 +698,12 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V40'; // aggiornato da release.sh a ogni versione
+const APP_VER='V41'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
- {n:'Tennis serale',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
+ {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
 let rules=store.get('rules',DEF_RULES);
+if(rules.some(r=>r.n==='Tennis serale')){rules=rules.map(r=>r.n==='Tennis serale'?{...r,n:'I miei sport'}:r);store.set('rules',rules)}
 let windThr=store.get('windThr',30);
 const LVL={1:'#f7e463',2:'#f28c28',3:'#e8452c'};
 const LVLN={1:'Pioggia',2:'Attenzione',3:'Allarme'};
@@ -940,7 +941,7 @@ function warnChips(i){
  if(calReady())events().filter(x=>x.dayI===i&&x.l>=2).forEach(x=>c.push([x.l>=3?LVL[3]:'var(--ev)',`📅 ${x.hm.slice(0,5)} ${x.title} · ${x.why.split(' (')[0].replace(' delle fonti','')}`]));
  if((al.rain[i]||[]).length&&!al.list.some(x=>x.i===i))c.push([LVL[1],`🌂 Pioggia ${al.rain[i].join(', ')}`]);
  const z=data.sun&&data.sun[data.dates[i]],dow=((new Date(data.dates[i]+'T12:00:00').getDay()+6)%7)+1;
- const dark=z?rules.filter(r=>r.d.includes(dow)&&(r.t*60>z.s||r.f*60<z.r)&&!/tennis/i.test(r.n)):[];
+ const dark=z?rules.filter(r=>r.d.includes(dow)&&(r.t*60>z.s||r.f*60<z.r)&&!/tennis|sport/i.test(r.n)):[];
  if(dark.length){const pre=dark.some(r=>r.f*60<z.r),post=dark.some(r=>r.t*60>z.s);
   c.push(['#8a99ab',`🔦 Col buio ${pre?'prima delle '+z.rise:''}${pre&&post?' e ':''}${post?'dopo le '+z.set:''}`])}
  if(!c.length)c.push(['#3fa56b','✓ Nessun rischio nelle tue fasce']);
@@ -1060,15 +1061,15 @@ function peppe(asObj){
  if(ev)return t('📅',`Occhio a «${esc(ev.title)}»`,`${ev.dayI===0?'Oggi':'Domani'} alle ${ev.hm.slice(0,5)}: ${esc(ev.why)}.`);
  if(today){const rain=/pioggia|temporale|neve/.test(today.why);
   return t(rain?'☔':'💨',`${today.rule} ${hh2(today.f)}–${hh2(today.t)}: ${rain?'si rischia di bagnarsi!':'vento forte!'}`,
-   rain?'Mantella in moto, parafanghi in bici, e per il tennis forse meglio al coperto.':'In bici si fatica e in moto occhio alle raffiche.')}
+   rain?'Mantella in moto, parafanghi in bici, e per lo sport forse meglio al coperto.':'In bici si fatica e in moto occhio alle raffiche.')}
  if(rest&&rest.pRain>=.3)return t('🌂','Qualche goccia in arrivo','Nel resto della giornata può piovere: l\'ombrello in borsa non guasta.');
  if(rest&&rest.windPeak!=null&&rest.windPeak>=windThr)return t('💨','Giornata ventosa',`Fino a ${f0(rest.windPeak)} km/h: in moto e in bici prudenza.`);
  if(rest&&rest.tlo<=3)return t('🥶','Fa freddino!',`Si scende fino a ${f0(rest.tlo)}°: guanti e scaldacollo per la moto.`);
- if(rest&&rest.thi>=30)return t('🥵','Che caldo!',`Fino a ${f0(rest.thi)}°: borraccia piena e tennis nelle ore fresche.`);
+ if(rest&&rest.thi>=30)return t('🥵','Che caldo!',`Fino a ${f0(rest.thi)}°: borraccia piena e sport nelle ore fresche.`);
  if(tom)return t('🧙','Oggi tutto ok, domani occhio',`${tom.rule} ${hh2(tom.f)}–${hh2(tom.t)}: ${tom.why}.`);
  if(z&&m<z.s&&rules.some(r=>r.d.includes(((new Date(data.dates[0]+'T12:00:00').getDay()+6)%7)+1)&&r.t*60>z.s&&r.t*60>m))
   return t('🔦','Cielo amico, ma ricorda le luci',`Il sole tramonta alle ${z.set}: il rientro sarà col buio.`);
- return t('😎','Cielo amico!','Ottimo per una pedalata, un giro in moto o un set a tennis.');
+ return t('😎','Cielo amico!','Ottimo per una pedalata, un giro in moto o un po\' di sport all\'aperto.');
 }
 const SLOT_EMO={Notte:'🌙',Mattina:'☕',Pomeriggio:'🌤️',Sera:'🌆'};
 const FULL=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
@@ -1217,6 +1218,8 @@ function renderSettings(){
    <button data-rx="${i}">Elimina</button></div></div>`).join('')}
   <div class="row"><button id="radd">+ Aggiungi fascia</button><button id="rdef">Ripristina predefinite</button></div>
   <div class="field"><label for="wthr">Vento forte da (km/h) — moto e bici</label><input id="wthr" type="number" min="10" max="80" value="${windThr}"></div></div>
+ <div class="panel andonly" id="p-notif"><h3>🔔 Notifiche</h3>
+  <label class="pchk"><input type="checkbox" id="silent" ${store.get('silent',false)?'checked':''}> <span><b>🔕 Notifiche silenziose</b><br><small>arrivano lo stesso (avvisi, pioggia, impegni, sfera), ma senza suono né vibrazione</small></span></label></div>
  <div class="panel andonly" id="p-cal"><h3>📅 I miei calendari</h3>${calPanel()}</div>
  <div class="panel"><h3>Luogo predefinito all'avvio</h3>
   <div class="field"><select id="def"><option value="">Posizione GPS attuale</option>${favs.map(f=>`<option value="${esc(key(f))}"${key(f)===defFav?' selected':''}>${esc(f.name)}</option>`).join('')}</select></div>
@@ -1240,6 +1243,7 @@ function renderSettings(){
  document.querySelectorAll('[data-rx]').forEach(x=>x.onclick=()=>{rules.splice(+x.dataset.rx,1);ch();render()});
  $('radd').onclick=()=>{rules.push({n:'Nuova fascia',d:[6,7],f:9,t:12});ch();render()};
  $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();render()};
+ $('silent').onchange=e=>{store.set('silent',e.target.checked);try{BR&&BR.setSilent&&BR.setSilent(e.target.checked)}catch(x){}toast(e.target.checked?'🔕 Notifiche silenziose attive':'🔔 Notifiche con suono')};
  $('wthr').onchange=e=>{windThr=Math.max(10,Math.min(80,+e.target.value||30));ch()};
  const sw=$('calsw');if(sw)sw.onclick=()=>{calOn=!calOn;store.set('calOn',calOn);evCache=null;pushCal();render();try{if(calOn&&!BR.calendarAllowed())BR.requestCalendar()}catch(e){}};
  const cp=$('calperm');if(cp)cp.onclick=()=>{try{BR.requestCalendar()}catch(e){}};
@@ -1281,7 +1285,7 @@ function maybePopup(){
 
 /* ---------- Scheda Allarmi: allarmi attivi + fasce importanti + notifiche ricevute ---------- */
 let seenAl=new Set(store.get('seenAl',[])),lastOpen=store.get('lastOpen',0);
-const ruleIcon=n=>/tennis/i.test(n)?'🎾':/lavoro|rientro|andata/i.test(n)?'🏍️':/sabato|domenica/i.test(n)?'☀️':/bici/i.test(n)?'🚲':'🎯';
+const ruleIcon=n=>/tennis/i.test(n)?'🎾':/sport/i.test(n)?'🏃':/lavoro|rientro|andata/i.test(n)?'🏍️':/sabato|domenica/i.test(n)?'☀️':/bici/i.test(n)?'🚲':'🎯';
 const whyIcon=w=>/temporale/.test(w)?'⛈️':/neve/.test(w)?'❄️':/pioggia/.test(w)?'☔':/vento/.test(w)?'💨':'⚠️';
 function alarmItems(){
  if(!data)return[];const al=alerts(),out=[];
@@ -2145,7 +2149,7 @@ function maybeRefresh(){if(X)return;if(!document.hidden&&calReady()){evCache=nul
 setInterval(maybeRefresh,5*60*1000);
 document.addEventListener('visibilitychange',maybeRefresh);
 try{BR&&BR.setModels(enabled.join(','))}catch(e){}
-pushRules();pushCal();pushFavs();
+pushRules();pushCal();pushFavs();try{BR&&BR.setSilent&&BR.setSilent(!!store.get('silent',false))}catch(e){}
 /* ---------- Avvio ---------- */
 renderChips();
 const df=defFav&&favs.find(f=>key(f)===defFav);
