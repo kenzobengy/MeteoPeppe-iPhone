@@ -577,6 +577,8 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 .rl1 em{margin-left:4px}.rl1 .rfc+em{margin-left:2px}.rl1 b.rnow+em{margin-left:auto}
 .rwarn{font-style:normal;color:#c25c00;font-weight:800}
 .mver{margin:6px 4px 2px;font-size:11.5px;color:var(--mut);text-align:center}
+.mver.mtop{margin:2px 6px 6px;padding:6px 8px;border-radius:10px;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--ink);text-align:left}
+.msheet{max-height:calc(100vh - 150px);overflow-y:auto}
 </style>
 </head>
 <body>
@@ -630,7 +632,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 </div>
 <div id="pop" class="pop-wrap" hidden role="dialog" aria-modal="true" aria-labelledby="poptitle"><div class="pop"><div id="popbody"></div></div></div>
 <div id="msheet" class="msheet-wrap" hidden>
-  <div class="msheet" role="menu" aria-label="Menu">
+  <div class="msheet" role="menu" aria-label="Menu"><p class="mver mtop" id="mver0"></p>
     <button data-menu="set" role="menuitem"><i>⚙️</i><span>Impostazioni<small>fasce orarie, modelli meteo, luogo all'avvio</small></span></button>
     <button data-menu="rules" role="menuitem"><i>🎯</i><span>Le mie fasce importanti<small>lavoro, sport, sabato · soglia vento</small></span></button>
     <button data-menu="cal" role="menuitem" class="andonly"><i>📅</i><span>Calendari<small>avvisi sugli impegni</small></span></button>
@@ -649,7 +651,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=41;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=42;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -698,7 +700,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V41'; // aggiornato da release.sh a ogni versione
+const APP_VER='V42'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1224,6 +1226,7 @@ function renderSettings(){
  <div class="panel"><h3>Luogo predefinito all'avvio</h3>
   <div class="field"><select id="def"><option value="">Posizione GPS attuale</option>${favs.map(f=>`<option value="${esc(key(f))}"${key(f)===defFav?' selected':''}>${esc(f.name)}</option>`).join('')}</select></div>
   ${favs.length?favs.map((f,i)=>`<div class="src"><div>${esc(f.name)}<small>${esc(f.admin)}</small></div><button data-del="${i}">Rimuovi</button></div>`).join(''):'<p class="note">Nessun preferito salvato.</p>'}</div>
+ <div class="panel" id="p-ver"><h3>🧙 Versione installata</h3><p class="note"><b>${verTxt()}</b></p></div>
  <div class="panel" id="p-info"><h3>ℹ️ Come leggere le previsioni</h3>
   <p class="note"><b>Accordo tra le fonti</b>: combina quante fonti concordano su pioggia sì/no (40%), quanto sono vicine le temperature (35%) e quante prevedono lo stesso tipo di tempo (25%). Sopra 75 le fonti sono d'accordo, sotto 50 c'è incertezza.</p>
   <p class="note"><b>Cursore della giornata</b>: la linea è colorata col tempo previsto: giallo = sole, grigio = nuvole, azzurro/blu = pioggia, viola = temporale. 🌅 alba, 🌇 tramonto, la lineetta = adesso.</p>
@@ -2098,7 +2101,8 @@ function closeSearch(){$('ssheet').hidden=true;$('res').innerHTML='';$('q').valu
 function renderAddCur(){const el=$('addcur');if(!place||favs.some(f=>key(f)===key(place))){el.innerHTML='';return}
  el.innerHTML=`<button id="addcurb">☆ Aggiungi «${esc(place.name)}»</button>`;
  $('addcurb').onclick=()=>{favs.push({name:place.name,lat:place.lat,lon:place.lon,admin:place.admin||'',kind:place.kind||''});store.set('favs',favs);renderChips();renderAddCur();toast(`★ ${place.name} aggiunta ai preferiti`);if(view==='z')renderZones()}}
-function openMenu(){$('mver').textContent=`🧙 Meteo Peppe ${APP_VER} · ${window.MP_IOS?'iPhone':window.MP_WEB?'computer':'Android'}`;closeSearch();$('msheet').hidden=false}
+const verTxt=()=>`🧙 Meteo Peppe ${APP_VER} · ${window.MP_IOS?'iPhone':window.MP_WEB?'computer':'Android'}`;
+function openMenu(){$('mver').textContent=verTxt();$('mver0').textContent='Versione installata: '+verTxt().replace('🧙 Meteo Peppe ','');closeSearch();$('msheet').hidden=false}
 function closeMenu(){$('msheet').hidden=true}
 function closeSheet(){if(X)closeX(true);if(!$('fsheet').hidden)closeSfera();closeSearch();closeMenu();if(!$('pop').hidden&&$('pop')._close)$('pop')._close()}
 function goSettings(anchor){setView('s');if(anchor)setTimeout(()=>{const el=$(anchor);el&&el.scrollIntoView({block:'start'});window.scrollBy(0,-10)},60)}
