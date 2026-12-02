@@ -579,6 +579,12 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 .mver{margin:6px 4px 2px;font-size:11.5px;color:var(--mut);text-align:center}
 .mver.mtop{margin:2px 6px 6px;padding:6px 8px;border-radius:10px;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--ink);text-align:left}
 .msheet{max-height:calc(100vh - 150px);overflow-y:auto}
+.ensn{display:block;font-size:10px;color:var(--mut);white-space:normal;line-height:1.2}.enswarn{color:#c25c00;font-weight:800}
+.ens{margin:8px 0;background:rgba(123,97,255,.08);border-radius:12px;padding:8px 10px;font-size:12px}.ens b{font-size:13px}
+.ensbar{display:flex;gap:1px;margin:6px 0 4px;height:12px;border-radius:6px;overflow:hidden}.ensbar i{flex:1}
+.ensleg{display:flex;justify-content:space-between;color:var(--mut);font-size:11px}.enst{margin-top:4px;line-height:1.4}.enshi{color:#a3231a;font-weight:800}
+.pgaff{background:var(--card2);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:12px}.pgaff .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden;margin:5px 0}.pgaff .bar i{display:block;height:100%;background:#e0b100}
+.pgday{display:inline-block;background:#fde3c8;color:#9a4b00;font-weight:800;border-radius:999px;padding:2px 8px;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -651,7 +657,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=42;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=43;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -700,7 +706,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V42'; // aggiornato da release.sh a ogni versione
+const APP_VER='V43'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -771,12 +777,14 @@ function aggRange(date,a,b,srcs){
   const idx=[];for(let h=a;h<b;h++){const i=src.index[date+'T'+String(h).padStart(2,'0')];if(i!=null)idx.push(i)}
   if(!idx.length)continue;const s=slotOf(src,idx);if(s)per.push({name:src.name,s,w:src.w||1});
  }
- return{per,agg:aggregate(per)};
+ const agg=aggregate(per);if(agg&&(!srcs||srcs===data.sources)){const e=ensAt(date,a,b);if(e){agg.ens=e;agg.ensP=e.p}}
+ return{per,agg};
 }
 function risk(a){ // stessa logica di Alerts.java
  if(!a)return{l:0,why:''};let l=0;const w=[];
  if(a.pRain>=.5){l=3;w.push(`pioggia ${Math.round(a.pRain*100)}% delle fonti (${f1(a.mmMean)} mm)`)}
  else if(a.pRain>=.25){l=2;w.push(`possibile pioggia ${Math.round(a.pRain*100)}% delle fonti`)}
+ if(a.ensP!=null&&a.ensP>=.5&&l<2){l=2;w.push(`pioggia in ${Math.round(a.ensP*100)}% degli scenari`)}
  if((a.cond==='temporale'||a.cond==='neve')&&a.condShare>=.34){l=3;w.push(`${a.cond} (${Math.round(a.condShare*100)}%)`)}
  const hi=(a.windPeak!=null&&a.windPeak>=windThr+10)||(a.gustMean!=null&&a.gustMean>=60),mid=(a.windPeak!=null&&a.windPeak>=windThr)||(a.gustMean!=null&&a.gustMean>=45);
  if(hi||mid){l=Math.max(l,hi?3:2);w.push(`vento ${f0(a.windPeak)} km/h, raffiche ${f0(a.gustMean)}`)}
@@ -826,7 +834,8 @@ function compute(){
     const idx=[];for(let h=a;h<b;h++){const i=src.index[date+'T'+String(h).padStart(2,'0')];if(i!=null)idx.push(i)}
     if(!idx.length)continue;const s=slotOf(src,idx);if(s)per.push({name:src.name,s,w:src.w||1});
    }
-   row.slots.push({a,b,label,per,agg:aggregate(per)});
+   const ag=aggregate(per);if(ag){const e=ensAt(date,a,b);if(e){ag.ens=e;ag.ensP=e.p}}
+   row.slots.push({a,b,label,per,agg:ag});
   }
   out.push(row);
  }
@@ -861,6 +870,7 @@ async function load(auto){
  if(X){X.saved.data=nd;X.saved.alertCache=null;if(!auto)X.saved.detail=null;try{store.set('cache',{place:p,at:nd.at})}catch(e){}return}
  if(data&&data.dates[0]!==nd.dates[0]){selHour={};detail=null}
  data=nd;alertCache=null;
+ loadEns(p).then(e=>{if(e&&data&&data.place===p&&!X){data.ens=e;alertCache=null;if(view==='f')render()}});
  try{store.set('cache',{place:p,at:data.at})}catch(e){}
  if(!auto){dayIdx=0;detail=null}render();
  if(!auto&&view==='f')setTimeout(()=>{try{maybePopup()}catch(e){}
@@ -1161,7 +1171,7 @@ function slotCard(s,dayI){
   <div class="big">${icon(a.cond,isNight(data.dates[dayI],s.a,s.b))}<div><div class="temp">${f1(a.tmean)}°</div><div class="rng">${f1(a.tlo)}° … ${f1(a.thi)}° tra le fonti</div></div>
    <div class="cond">${a.cond}<div class="rng">${Math.round(a.condShare*100)}% delle fonti</div></div></div>
   <div class="s4">
-   <div><small>Pioggia</small><b class="${a.pRain>=.5?'wet':''}">${Math.round(a.pRain*100)}%</b></div>
+   <div><small>Pioggia</small>${a.ens?`<b class="${a.ens.p>=.5?'wet':''}">${Math.round(a.ens.p*100)}%</b><small class="ensn">${a.ens.hi?'<span class="enswarn">⚠</span> ':''}🎲 ${a.ens.n} scenari</small>`:`<b class="${a.pRain>=.5?'wet':''}">${Math.round(a.pRain*100)}%</b>`}</div>
    <div><small>Accumulo</small><b>${f1(a.mmMean)}<i> mm</i></b></div>
    <div><small>Nuvole</small><b>${f0(a.cloud)}%</b></div>
    <div><small>Incertezza</small><b>±${f1(a.tsd)}°</b></div>
@@ -1169,7 +1179,7 @@ function slotCard(s,dayI){
   ${a.windMean==null?'':`<div class="wind wc"><div class="wh">${arrow}<b>Vento ${dirName(a.windDir)}</b><span>${bf.n}</span></div>
    <div class="wbar"><i class="r" style="left:${pc(a.windLo)}%;width:${Math.max(1,pc(a.windHi)-pc(a.windLo))}%"></i><i class="m" style="left:${pc(a.windMean)}%"></i>${a.gustMax!=null?`<i class="g" style="left:${pc(a.gustMean)}%"></i>`:''}</div>
    <div class="wrow"><span><b>${f0(a.windMean)}</b> km/h media</span><span><b>${f0(a.windLo)}–${f0(a.windHi)}</b> tra le fonti</span><span><b class="${a.gustMean>=50?'bad':''}">${f0(a.gustMean)}</b> raffiche</span></div></div>`}
-  <details${window.MP_WEB&&innerWidth>=980?' open':''}><summary class="agree2"><span>Accordo tra le fonti${data&&data.sources&&data.sources.wOn?'<small class="pgw">media pesata con la tua pagella</small>':''}</span><div class="meter"><i style="width:${sc}%;background:${col}"></i></div><b style="color:${col}">${sc}</b><em>dettagli ▾</em></summary>
+  <details${window.MP_WEB&&innerWidth>=980?' open':''}><summary class="agree2"><span>Accordo tra le fonti${data&&data.sources&&data.sources.wOn?'<small class="pgw">media pesata con la tua pagella</small>':''}</span><div class="meter"><i style="width:${sc}%;background:${col}"></i></div><b style="color:${col}">${sc}</b><em>dettagli ▾</em></summary>${ensBlock(a.ens)}
    <div class="s4 more4"><div><small>Mediana temp.</small><b>${f1(a.tmed)}°</b></div><div><small>Accumulo max</small><b>${f1(a.mmMax)}<i> mm</i></b></div>
     ${a.windMean==null?'':`<div><small>Picco vento</small><b>${f0(a.windPeak)}<i> km/h</i></b></div><div><small>Raffica max</small><b>${f0(a.gustMax)}<i> km/h</i></b></div>
     <div><small>Vento ≥30</small><b>${a.strong==null?'–':Math.round(a.strong*100)+'%'}</b></div><div><small>Beaufort</small><b>${bf.b}</b></div>`}</div>
@@ -1625,6 +1635,33 @@ function openAm(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b&&(view==='f'||X))openAm()});
 
 
+
+/* ---------- 🎲 Modelli ensemble: decine di scenari dello stesso modello -> probabilità di pioggia ---------- */
+const ENS_MODELS=[['ecmwf_ifs025','ECMWF'],['icon_seamless','ICON']];
+async function loadEns(p){
+ const out=[];
+ await Promise.all(ENS_MODELS.map(async([id,nm])=>{try{
+  const j=await getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${p.lat}&longitude=${p.lon}&hourly=precipitation&models=${id}&forecast_days=7&timezone=auto`);
+  const h=j.hourly;if(!h||!h.time)return;const idx={};h.time.forEach((t,i)=>idx[t.slice(0,13)]=i);
+  const mem=Object.keys(h).filter(k=>/^precipitation(_member\d+)?(_|$)/.test(k)).map(k=>h[k]).filter(a=>Array.isArray(a)&&a.some(v=>v!=null));
+  if(mem.length)out.push({name:nm,idx,mem})}catch(e){}}));
+ return out.length?out:null;
+}
+/* scenari di una fascia: quanti danno pioggia (≥0,5 mm) e quanti pioggia forte (≥3 mm) */
+function ensAt(date,a,b){
+ const E=data&&data.ens;if(!E)return null;let rain=0,heavy=0,n=0;const per=[];
+ for(const m of E){let mn=0;for(const arr of m.mem){let s=0,ok=0;for(let h=a;h<b;h++){const i=m.idx[date+'T'+hh2(h)];if(i!=null&&arr[i]!=null){s+=arr[i];ok++}}
+   if(!ok)continue;n++;mn++;if(s>=0.5)rain++;if(s>=3)heavy++}if(mn)per.push([m.name,mn])}
+ if(n<10)return null;const p=rain/n;return{n,rain,heavy,p,per,hi:p>=.3&&p<=.7};
+}
+function ensBlock(e){
+ if(!e)return'';const cols=[];for(let k=0;k<e.n;k++)cols.push(k<e.heavy?'#1d55b8':k<e.rain?'#6fa8f0':'#e3e9f0');
+ return`<div class="ens"><b>🎲 Scenari dei modelli ensemble</b><div class="ensbar">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+  <div class="ensleg"><span>■ pioggia forte ${e.heavy}</span><span>■ pioggia ${e.rain-e.heavy}</span><span>□ asciutto ${e.n-e.rain}</span></div>
+  <div class="enst">${e.rain} scenari su ${e.n} danno pioggia (${e.per.map(x=>x[0]+' '+x[1]).join(' · ')}) → <b>${Math.round(e.p*100)}%</b>.
+  ${e.hi?'<span class="enshi">Incertezza alta: i modelli non sono d\'accordo.</span>':e.p>=.7?'Gli scenari sono quasi tutti d\'accordo: pioggia molto probabile.':'Gli scenari sono quasi tutti d\'accordo: asciutto.'}</div></div>`;
+}
+
 /* ---------- 📡 Radar della pioggia (RainViewer, ultime 2 ore ogni 10 minuti) ---------- */
 // schema "Universal Blue" (n. 2): colore -> dBZ, dalla tabella ufficiale RainViewer
 const RV_COL=[[15,'88ddee'],[16,'6cd1eb'],[17,'51c5e8'],[18,'36bae5'],[19,'1baee2'],[20,'00a3e0'],[21,'009ad5'],[22,'0091ca'],[23,'0088bf'],[24,'007fb4'],[25,'0077aa'],[26,'0070a3'],[27,'00699c'],[28,'006295'],[29,'005b8e'],[30,'005588'],[31,'005180'],[32,'004e78'],[33,'004a70'],[34,'004768'],[35,'ffee00'],[36,'ffe000'],[37,'ffd200'],[38,'ffc500'],[39,'ffb700'],[40,'ffaa00'],[41,'ff9f00'],[42,'ff9500'],[43,'ff8b00'],[44,'ff8100'],[45,'ff4400'],[46,'f23600'],[47,'e62800'],[48,'d91b00'],[49,'cd0d00'],[50,'c10000'],[51,'a80000'],[52,'8f0000'],[53,'760000'],[54,'5d0000'],[55,'ffaaff'],[58,'ff8bff'],[61,'ff6cff'],[64,'ff4eff'],[65,'ffffff']].map(([z,h])=>[z,parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]);
@@ -1785,7 +1822,8 @@ const OBS=[{k:'sereno',e:'☀️',n:'Sereno',r:0,c:0},{k:'nuvoloso',e:'⛅',n:'N
  {k:'temporale',e:'🌩️',n:'Temporale',r:3,t:1},{k:'neve',e:'🌨️',n:'Neve',r:2,s:1},{k:'nebbia',e:'🌫️',n:'Nebbia',r:0,c:2}];
 const OBX=[{k:'vento',e:'💨',n:'Vento forte'},{k:'grandine',e:'🧊',n:'Grandine'},{k:'allagate',e:'🌊',n:'Strade allagate'}];
 let pag=store.get('pag',[]),oss=store.get('oss',[]),pagOn=store.get('pagOn',true);
-const PAG_KM=10,PAG_MIN=5;
+const PAG_KM=10,PAG_MIN=5,PAG_FULL=30;
+const pagEff=z=>z?(z.eff??z.n??0):0; // segnalazioni «pesate»: nei giorni difficili valgono doppio
 /* voto di una fonte per l'ora della segnalazione (0..1) */
 function obsScore(o,src,date,h){
  const i=src.index[date+'T'+hh2(h)];if(i==null||src.temp[i]==null)return null;
@@ -1802,7 +1840,8 @@ function pagStats(z){if(!z)return[];return Object.entries(z.s).map(([name,[sum,n
 /* pesi delle fonti per un luogo (1 = normale): da 0,5 per chi sbaglia spesso a 1,5 per chi ci azzecca */
 function applyW(srcs,lat,lon){
  if(!srcs)return srcs;const z=pagOn?pagZone(lat,lon):null;const ok=z&&z.n>=PAG_MIN;
- srcs.forEach(s=>{const e=ok&&z.s[s.name];s.w=e&&e[1]>=3?0.5+e[0]/e[1]:1});srcs.wOn=!!ok;return srcs;
+ const c=ok?Math.min(1,pagEff(z)/PAG_FULL):0; // fiducia: cresce piano fino a 30 segnalazioni
+ srcs.forEach(s=>{const e=ok&&z.s[s.name];s.w=e&&e[1]>=3?1+c*(e[0]/e[1]-0.5):1});srcs.wOn=!!ok;srcs.wConf=c;return srcs;
 }
 /* --- 👁️ «Cosa vedi adesso?»: solo con il GPS, posizione precisa --- */
 let obsSel=null,obsX=new Set(),obsPos=null,obsWatch=null;
@@ -1843,9 +1882,13 @@ async function sendObs(pos,sel,ex){
  try{const c=await fetchCtx({name:rec.name||'posizione GPS',lat:pos.lat,lon:pos.lon},1);
   const lt=new Date(Date.now()+c.off*1000),date=lt.toISOString().slice(0,10),h=lt.getUTCHours();
   let z=pagZone(pos.lat,pos.lon);if(!z){z={lat:pos.lat,lon:pos.lon,name:rec.name||'',s:{},n:0};pag.push(z)}
-  let got=0;for(const src of c.sources){const sc=obsScore(o,src,date,h);if(sc==null)continue;const e=z.s[src.name]||[0,0];e[0]+=sc;e[1]+=1;z.s[src.name]=e;got++}
-  if(got){z.n++;z.upd=Date.now();if(!z.name&&rec.name)z.name=rec.name;store.set('pag',pag)}
-  if(z.n===PAG_MIN)toast('🏅 La pagella delle fonti della tua zona è pronta: da ora pesa le previsioni');
+  // giorno difficile: le fonti non erano d'accordo sulla pioggia, oppure il tempo visto era lontano dalla loro media
+  const preds=c.sources.map(src=>{const i=src.index[date+'T'+hh2(h)];return i==null?null:(src.prec[i]??0)}).filter(v=>v!=null);
+  const wet=preds.length?preds.filter(v=>v>=0.2).length/preds.length:0,avg=preds.length?preds.reduce((t,v)=>t+v,0)/preds.length:0;
+  const pl=avg<0.2?0:avg<1?1:avg<4?2:3,hard=(wet>=.25&&wet<=.75)||Math.abs(pl-o.r)>=2,wt=hard?2:1;rec.hard=hard;store.set('oss',oss);
+  let got=0;for(const src of c.sources){const sc=obsScore(o,src,date,h);if(sc==null)continue;const e=z.s[src.name]||[0,0];e[0]+=sc*wt;e[1]+=wt;z.s[src.name]=e;got++}
+  if(got){z.eff=pagEff(z)+wt;z.n++;z.upd=Date.now();if(!z.name&&rec.name)z.name=rec.name;store.set('pag',pag);if(hard)toast('⚡ Giorno difficile: questa segnalazione vale doppio')}
+  if(z.n===PAG_MIN)toast('🏅 La pagella delle fonti comincia a pesare le previsioni (piano piano, fino a 30 segnalazioni)');
   applyW(data&&data.sources,data&&data.place.lat,data&&data.place.lon);alertCache=null;render();
  }catch(e){}
 }
@@ -1865,6 +1908,8 @@ function openPag(){
  closeMenu();const p=place;const z=p?pagZone(p.lat,p.lon):null,st=pagStats(z);
  const name=z?(z.name||(p&&p.name)||'la tua zona'):(p?p.name:'la tua zona');
  $('popbody').innerHTML=`<div class="ptop"><span class="amico" aria-hidden="true">🏅</span><div><b id="poptitle">Pagella delle fonti</b><small>${esc(name)}${z?` · ${z.n} segnalazion${z.n===1?'e':'i'}`:''}</small></div><button class="px" id="pgx" aria-label="Chiudi">✕</button></div>
+  ${z?(()=>{const ef=pagEff(z),pc=Math.min(100,Math.round(100*ef/PAG_FULL)),hardToday=oss.some(x=>x.hard&&new Date(x.at).toDateString()===new Date().toDateString()&&km(x.lat,x.lon,z.lat,z.lon)<=PAG_KM);
+   return`<div class="pgaff"><b>📈 Affidabilità della pagella: ${Math.round(ef)} su ${PAG_FULL}</b><div class="bar"><i style="width:${pc}%"></i></div>${z.n<PAG_MIN?`Comincia a pesare dopo ${PAG_MIN} segnalazioni.`:pc<100?`Per ora pesa il ${pc}% di quanto peserà a ${PAG_FULL} segnalazioni.`:'Pesa del tutto sulle previsioni.'}${hardToday?'<br><span class="pgday">⚡ Oggi è un giorno difficile: le tue segnalazioni valgono doppio</span>':''}</div>`})():''}
   ${st.length?`<p class="note">Più la barra è lunga, più quella fonte ci ha azzeccato qui rispetto a quello che hai visto tu.${z.n<PAG_MIN?` Ancora ${PAG_MIN-z.n} segnalazion${PAG_MIN-z.n===1?'e':'i'} e la pagella comincia a pesare le previsioni.`:''}</p>
    <div class="pgl">${st.map(x=>`<div class="pgr"><b>${esc(x.name)}</b><span class="pgb"><i style="width:${Math.round(x.v*100)}%;background:${x.v>=.7?'#3fa56b':x.v>=.5?'#e0b100':'#f28c28'}"></i></span><em>${Math.round(x.v*100)}%</em></div>`).join('')}</div>`
   :(window.MP_WEB&&!window.MP_IOS?`<p class="note">Sul computer le segnalazioni non si fanno (la posizione non è abbastanza precisa). Fai le segnalazioni con <b>👁️</b> sul telefono, poi lì tocca <b>📤 Esporta la pagella</b> e qui <b>📥 Importa</b>: il computer peserà le fonti come il telefono.</p>`:`<p class="note">Qui non ci sono ancora segnalazioni. Quando vedi che tempo fa, tocca <b>👁️</b> in alto: dopo ${PAG_MIN} segnalazioni la pagella comincia a dare più peso alle fonti che ci azzeccano nella tua zona.</p>`)}
