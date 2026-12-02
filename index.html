@@ -557,6 +557,7 @@ body[data-sky=night] .rline{background:#1d3d66;color:#e8eef6}body[data-sky=night
 .pgio{display:flex;gap:8px;margin-top:10px}.pgio button{flex:1;min-height:42px;border:0;box-shadow:none;background:var(--card2);font-weight:700}
 #pgtxt{width:100%;margin-top:8px;border:0;border-radius:12px;background:var(--card2);padding:8px 10px;font-size:12px;color:var(--ink);font-family:monospace}
 body.web:not(.ios) .phoneonly{display:none!important}
+.rvchip{flex:none;min-height:30px;width:38px;padding:0;border:0;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:12.5px;font-weight:800;color:var(--pop)}
 </style>
 </head>
 <body>
@@ -618,6 +619,7 @@ body.web:not(.ios) .phoneonly{display:none!important}
     <button data-menu="refresh" role="menuitem"><i>↻</i><span>Aggiorna adesso<small id="lastupd">—</small></span></button>
     <hr>
     <button data-menu="widget" role="menuitem" class="andonly"><i>🧩</i><span>Come aggiungere i widget</span></button>
+    <button data-menu="radar" role="menuitem"><i>📡</i><span>Radar della pioggia<small>dove piove adesso, ultime 2 ore</small></span></button>
     <button data-menu="pag" role="menuitem"><i>🏅</i><span>Pagella delle fonti<small>chi ci azzecca di più nella tua zona</small></span></button>
     <button data-menu="info" role="menuitem"><i>ℹ️</i><span>Fonti e informazioni</span></button>
   </div>
@@ -627,7 +629,7 @@ body.web:not(.ios) .phoneonly{display:none!important}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=32;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=33;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -909,7 +911,7 @@ function dayStrip(sel){
   return`<button class="dc${i===sel?' on':''}" data-open="${i}" aria-label="${fullDay(i)}${a?', '+a.cond+', massima '+f0(a.tmaxMean)+', minima '+f0(a.tminMean):''}${l?', '+LVLN[l]:''}">
    <small>${rel(i)===0?'Oggi':WD[new Date(d+'T12:00:00').getDay()]+(data.so?' '+new Date(d+'T12:00:00').getDate():'')}</small>${a?icon(a.cond):''}<b>${a?f0(a.tmaxMean)+'°':'–'}</b><em>${a?f0(a.tminMean)+'°':''}</em><i style="background:${l?LVL[l]:'#3fa56b'}"></i></button>`}).join('')}</div>`;
 }
-function sunInline(i){const z=data.sun&&data.sun[data.dates[i]];return z?`<span>🌅 ${z.rise} · 🌇 ${z.set}</span>`:''}
+function sunInline(i){const z=data.sun&&data.sun[data.dates[i]];return(z?`<span>🌅 ${z.rise} · 🌇 ${z.set}</span>`:'')}
 /* avvertenze del giorno come etichette brevi (tocco → scheda Allarmi) */
 function warnChips(i){
  const al=alerts(),c=[];
@@ -921,7 +923,7 @@ function warnChips(i){
  if(dark.length){const pre=dark.some(r=>r.f*60<z.r),post=dark.some(r=>r.t*60>z.s);
   c.push(['#8a99ab',`🔦 Col buio ${pre?'prima delle '+z.rise:''}${pre&&post?' e ':''}${post?'dopo le '+z.set:''}`])}
  if(!c.length)c.push(['#3fa56b','✓ Nessun rischio nelle tue fasce']);
- return`<div class="wchips">${c.map(([col,t])=>`<button class="wchip" data-goal="1" style="--l:${col}">${esc(t)}</button>`).join('')}</div>`;
+ return`<div class="wchips">${rel(i)===0?`<button class="rvchip" data-radar="" aria-label="Radar della pioggia" title="Radar della pioggia">📡</button>`:''}${c.map(([col,t])=>`<button class="wchip" data-goal="1" style="--l:${col}">${esc(t)}</button>`).join('')}</div>`;
 }
 const hm2m=t=>(+t.slice(0,2))*60+(+t.slice(3,5));
 const pad2=n=>String(n).padStart(2,'0');
@@ -1437,9 +1439,9 @@ function zoneRow(x){
   ${zActs(x,k)}<p class="zleg">${c.n} fonti · il rischio è controllato ora per ora</p></div>`;
 }
 function zActs(x,k){
- if(x.here)return`<div class="zacts2"><button class="zfull" data-zopen="-1">📅 Previsioni complete</button><button data-zadd="1">☆ Aggiungi</button></div>`;
+ if(x.here)return`<div class="zacts2"><button class="zfull" data-zopen="-1">📅 Previsioni complete</button><button data-radar="" aria-label="Radar della pioggia">📡</button><button data-zadd="1">☆ Aggiungi</button></div>`;
  const i=x.i,o=ordFavs(),pos=o.indexOf(i),same=d=>o[pos+d]!=null&&!!favs[o[pos+d]].pin===!!x.z.pin;
- return`<div class="zacts2"><button class="zfull" data-zopen="${i}">📅 Previsioni complete</button><button data-zmore="${esc(k)}" aria-label="Altre azioni" aria-expanded="${zMore===k}">⋯</button></div>
+ return`<div class="zacts2"><button class="zfull" data-zopen="${i}">📅 Previsioni complete</button><button data-radar="${esc(k)}" aria-label="Radar della pioggia">📡</button><button data-zmore="${esc(k)}" aria-label="Altre azioni" aria-expanded="${zMore===k}">⋯</button></div>
  ${zMore===k?`<div class="zmore"><button data-zpin="${i}" class="${x.z.pin?'on':''}">📌 ${x.z.pin?'Togli da in cima':'Fissa in cima'}</button><button data-zup="${i}" ${same(-1)?'':'disabled'} aria-label="Sposta su">▲</button><button data-zdn="${i}" ${same(1)?'':'disabled'} aria-label="Sposta giù">▼</button><button data-zdel="${i}" class="zdel${zDel===i?' sure':''}">${zDel===i?'Sicuro? Tocca ancora':'🗑 Togli'}</button></div>`:''}`;
 }
 function refreshZonePage(k){if(view!=='z'||X)return;const el=document.querySelector(`.zr[data-k="${CSS.escape(k)}"]`);if(!el){renderZones();return}
@@ -2024,6 +2026,7 @@ $('mbtn').onclick=()=>{$('msheet').hidden?openMenu():closeMenu()};$('msheet').on
  else if(m==='widget')goSettings('p-widget');else if(m==='info')goSettings('p-info');
  else if(m==='sfera')openSfera();
  else if(m==='pag')openPag();
+ else if(m==='radar')openRadar(place);
  else if(m==='refresh'){if(place){toast('Aggiorno le previsioni…');load(true)}}};
 if(window.MP_IOS)document.body.classList.add('ios');
 /* web app per iPhone: quando si riapre, controlla se online c'è una versione più nuova e si ricarica da sola */
