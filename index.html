@@ -565,6 +565,11 @@ body:not(.web) .rvzoom,body.ios .rvzoom{display:none}
 #pgtxt{width:100%;margin-top:8px;border:0;border-radius:12px;background:var(--card2);padding:8px 10px;font-size:12px;color:var(--ink);font-family:monospace}
 body.web:not(.ios) .phoneonly{display:none!important}
 .rvchip{flex:none;min-height:30px;width:38px;padding:0;border:0;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:12.5px;font-weight:800;color:var(--pop)}
+.rnc{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#4b3f86!important}
+body[data-sky=night] .rnc{color:#d9d0ff!important}
+.rnc2{display:block;margin-bottom:4px;color:#4b3f86}.rvest{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.rvarrow{position:absolute;left:50%;top:50%;width:84px;height:4px;background:#4b3f86;border-radius:2px;transform-origin:50% 50%;z-index:1;opacity:.85;pointer-events:none}
+.rvarrow::after{content:'';position:absolute;right:-6px;top:-6px;border:8px solid transparent;border-left:12px solid #4b3f86;border-right:0}
 </style>
 </head>
 <body>
@@ -636,7 +641,7 @@ body.web:not(.ios) .phoneonly{display:none!important}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=37;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=38;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -1622,9 +1627,11 @@ const rvTile=(m,f,p,size)=>`${m.host}${f.path}/${size}/7/${(+p.lat).toFixed(4)}/
 function scanCanvas(url){return new Promise((ok,ko)=>{const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
   const cx=im.width>>1,cy=im.height>>1,D=x.getImageData(cx-14,cy-14,29,29).data;let h=0,n=0,dist=-1;
+  const A=x.getImageData(0,0,im.width,im.height).data,cw=Math.max(1,im.width>>6);let g='';
+  for(let gy=0;gy<64;gy++)for(let gx=0;gx<64;gx++){let m=0;for(let yy=gy*cw;yy<gy*cw+cw;yy++)for(let xx=gx*cw;xx<gx*cw+cw;xx++){const i=(yy*im.width+xx)*4;if(A[i+3]>=200){const z=dbzOf(A[i],A[i+1],A[i+2],A[i+3]);if(z>m)m=z}}g+=String.fromCharCode(48+Math.min(15,Math.floor(m/5)))}
   for(let y=-14;y<=14;y++)for(let k=-14;k<=14;k++){const d2=k*k+y*y;if(d2>196)continue;const i=((y+14)*29+(k+14))*4,z=dbzOf(D[i],D[i+1],D[i+2],D[i+3]);if(!z)continue;
    if(d2<=4)h=Math.max(h,z);n=Math.max(n,z);if(z>=25){const dd=Math.round(Math.sqrt(d2));if(dist<0||dd<dist)dist=dd}}
-  ok({h,n,d:dist})}catch(e){ko(e)}};im.onerror=()=>ko(new Error('immagine radar non disponibile'));im.src=url})}
+  ok({h,n,d:dist,g})}catch(e){ko(e)}};im.onerror=()=>ko(new Error('immagine radar non disponibile'));im.src=url})}
 const rvWait={};let rvSeq=0;
 window.radarCb=(id,res)=>{const w=rvWait[id];if(w){delete rvWait[id];w(res)}};
 function scanBridge(urls){return new Promise(ok=>{const id='r'+(++rvSeq);rvWait[id]=ok;BR.radarAsync(id,JSON.stringify(urls));setTimeout(()=>{if(rvWait[id]){delete rvWait[id];ok(urls.map(()=>({err:'timeout'})))}},25000)})}
@@ -1642,19 +1649,52 @@ async function radarAt(p){
   const ok=res.filter(x=>!x.err),last=ok[ok.length-1],first=ok[0];
   const out={at:Date.now(),time:fr[fr.length-1].time,here:last.h,near:last.n,dist:last.d<0?null:Math.max(1,Math.round(last.d*RV_KM)),
    trend:RV_LV(last.h)-RV_LV(first.h)||RV_LV(last.n)-RV_LV(first.n),seq:ok.map(x=>x.h)};
+  const steps=(fr.length-1);if(first.g&&last.g&&steps>0)out.nc=nowcast(first.g,last.g,steps);
   rvCache[k]=out;return out}catch(e){return null}finally{delete rvBusy[k]}})();
+}
+/* 🔮 stima dal radar: di quanto si sono spostate le macchie di pioggia tra la prima e l'ultima foto,
+   poi si prolunga il movimento per la prossima ora (10 minuti alla volta) */
+const RV_DIR=['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-ovest'];
+function nowcast(ga,gb,steps){
+ const A=i=>ga.charCodeAt(i)-48,B=i=>gb.charCodeAt(i)-48,G=64,C=32,R=12;let rain=0;
+ for(let i=0;i<G*G;i++)if(B(i)>=3)rain++;
+ if(rain<12)return{none:true};
+ let best=null;
+ for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){let s=0,n=0;
+  for(let y=R;y<G-R;y+=1)for(let x=R;x<G-R;x+=1){const b=B(y*G+x),a=A((y-dy)*G+(x-dx));if(a<3&&b<3)continue;s+=(a-b)*(a-b);n++}
+  if(n<8)continue;const c=s/n+0.02*(dx*dx+dy*dy);if(!best||c<best.c)best={c,dx,dy}}
+ if(!best)return{none:true};
+ const vx=best.dx/steps,vy=best.dy/steps,sp=Math.hypot(vx,vy)*4*RV_KM*6; // celle per 10 min -> km/h (1 cella = 4 pixel)
+ const at=k=>{const sx=Math.round(C-vx*k),sy=Math.round(C-vy*k);let m=0;
+  for(let y=sy-1;y<=sy+1;y++)for(let x=sx-1;x<=sx+1;x++)if(x>=0&&y>=0&&x<G&&y<G)m=Math.max(m,B(y*G+x));return m*5};
+ const brg=(Math.atan2(-vx,vy)*180/Math.PI+360)%360,from=RV_DIR[Math.round(brg/45)%8];
+ const seq=[1,2,3,4,5,6].map(at);return{vx,vy,sp:Math.round(sp),from,still:sp<6,seq,now:at(0)};
+}
+function ncText(r){
+ const nc=r&&r.nc;if(!nc||nc.none)return null;const herel=RV_LV(r.here);
+ const when=k=>k===1?'circa 10 minuti':k===2?'circa 20 minuti':`circa ${(k-1)*10}–${k*10} minuti`;
+ if(herel<1){const k=nc.seq.findIndex(z=>RV_LV(z)>=1)+1;
+  if(k>0){const l0=RV_LV(nc.seq[k-1]),lv=Math.max(...nc.seq.slice(k-1,k+2).map(RV_LV));return{lv,txt:`una ${RV_NAME[l0]} arriverà da ${nc.from} tra ${when(k)}${lv>l0?', poi più intensa':''}`,arr:k}}
+  if(RV_LV(r.near)>=1)return{lv:0,txt:nc.still?'la pioggia vicina è quasi ferma: per ora non dovrebbe arrivare qui':`la pioggia vicina si sposta ma non dovrebbe arrivare qui nella prossima ora`};
+  return null}
+ if(nc.still)return{lv:herel,txt:'la pioggia è quasi ferma: dovrebbe continuare ancora per un po\''};
+ const k=nc.seq.findIndex(z=>RV_LV(z)<1)+1;
+ if(k>0)return{lv:herel,txt:`la pioggia, che arriva da ${nc.from}, dovrebbe smettere tra ${when(k)}`};
+ const up=Math.max(...nc.seq.slice(0,3).map(RV_LV));
+ return{lv:herel,txt:up>herel?`la pioggia arriva da ${nc.from} e nella prossima mezz'ora dovrebbe aumentare`:`la pioggia arriva da ${nc.from} e dovrebbe continuare per almeno un'ora`};
 }
 /* frase del radar per un luogo, confrontata con le previsioni dell'ora in corso; null = niente da dire */
 function radarSay(r,fc){
- if(!r)return null;const lh=RV_LV(r.here),ln=RV_LV(r.near);
+ if(!r)return null;const lh=RV_LV(r.here),ln=RV_LV(r.near),nt=ncText(r),ncs=nt?`🔮 Il radar suggerisce che ${nt.txt}`:'';
  const tr=r.trend>0?' · in aumento':r.trend<0?' · in calo':'';
  if(lh>=1){const fl=fc?(fc.mmMean>=4?3:fc.mmMean>=1?2:fc.mmMean>=0.2||fc.pRain>=.5?1:0):null;
-  return{lv:lh,txt:`${RV_NAME[lh]} qui adesso${tr}`,sub:fc==null?'':fl!=null&&lh>fl+0?`le fonti dicono ${fc.cond} (${f1(fc.mmMean)} mm/h): più pioggia del previsto`:fl!=null&&lh<fl?`le fonti dicono ${fc.cond}: per ora piove meno del previsto`:`in linea con le previsioni (${fc.cond})`,more:fl!=null&&lh>fl}}
- if(ln>=2)return{lv:ln,txt:`${RV_NAME[ln]} a ${r.dist||'meno di 13'} km${tr}`,sub:'qui per ora non piove',more:false};
+  return{lv:lh,nc:ncs,txt:`${RV_NAME[lh]} qui adesso${tr}`,sub:fc==null?'':fl!=null&&lh>fl+0?`le fonti dicono ${fc.cond} (${f1(fc.mmMean)} mm/h): più pioggia del previsto`:fl!=null&&lh<fl?`le fonti dicono ${fc.cond}: per ora piove meno del previsto`:`in linea con le previsioni (${fc.cond})`,more:fl!=null&&lh>fl}}
+ if(ln>=2)return{lv:ln,nc:ncs,txt:`${RV_NAME[ln]} a ${r.dist||'meno di 13'} km${tr}`,sub:'qui per ora non piove',more:false};
+ if(nt&&nt.arr)return{lv:Math.max(1,nt.lv),nc:ncs,txt:'pioggia in arrivo',sub:'qui per ora non piove',more:false};
  return null;
 }
 const rvClock=t=>{const d=new Date(t*1000);return hh2(d.getHours())+':'+hh2(d.getMinutes())};
-function radarLineHtml(s,lab){return`<button class="rline lv${s.lv}${s.more?' more':''}" data-radar="${esc(lab||'')}"><span class="ric">📡</span><span><b>Radar: ${esc(s.txt)}</b><small>${esc(s.sub)}</small></span><em>Mappa ›</em></button>`}
+function radarLineHtml(s,lab){return`<button class="rline lv${s.lv}${s.more?' more':''}" data-radar="${esc(lab||'')}"><span class="ric">📡</span><span><b>Radar: ${esc(s.txt)}</b><small>${esc(s.sub)}</small>${s.nc?`<small class="rnc">${esc(s.nc)}</small>`:''}</span><em>Mappa ›</em></button>`}
 /* riga del radar nella scheda della fascia in corso */
 function radarSlot(){
  const box=document.querySelector('#slotbox .slot');if(!box||!data||!place)return;
@@ -1711,7 +1751,9 @@ async function openRadar(p){
   $('rvplay').onclick=()=>{play=!play;$('rvplay').textContent=play?'⏸':'▶';if(!play){k=fr.length-1;show()}};
   $('rvtl').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;play=false;$('rvplay').textContent='▶';k=+t.dataset.k;show()};
   const r=await radarAt(p);const fc=data&&key(data.place)===key(p)?aggRange(data.dates[0],Math.floor(nowHours()),Math.floor(nowHours())+1).agg:null;
-  const s=radarSay(r,fc);$('rvsay').innerHTML=r?(s?`<b>${esc(s.txt[0].toUpperCase()+s.txt.slice(1))}</b>. ${esc(s.sub?s.sub[0].toUpperCase()+s.sub.slice(1):'')}.`:'Nessuna pioggia nel raggio di circa 13 km.'):'Il radar si vede sulla mappa, ma non riesco a leggerne i valori qui.';
+  const s=radarSay(r,fc),nt=ncText(r);
+  if(r&&r.nc&&!r.nc.none&&!r.nc.still){const a=Math.atan2(r.nc.vy,r.nc.vx)*180/Math.PI;const ar=document.createElement('i');ar.className='rvarrow';ar.style.transform=`translate(-50%,-50%) rotate(${a}deg)`;ar.title='direzione della pioggia';$('rvmap').appendChild(ar)}
+  $('rvsay').innerHTML=(nt?`<span class="rnc2">🔮 Il radar suggerisce che <b>${esc(nt.txt)}</b>.</span>`:'')+(r?(s?`<b>${esc(s.txt[0].toUpperCase()+s.txt.slice(1))}</b>. ${esc(s.sub?s.sub[0].toUpperCase()+s.sub.slice(1):'')}.`:'Nessuna pioggia nel raggio di circa 13 km.'):'Il radar si vede sulla mappa, ma non riesco a leggerne i valori qui.')+(nt?'<small class="rvest">È una stima: segue il movimento della pioggia nell\'ultima mezz\'ora e vale per circa un\'ora.</small>':'');
  }catch(e){$('rvsay').textContent='Radar non disponibile in questo momento: riprova tra qualche minuto.'}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-radar]');if(!b)return;
