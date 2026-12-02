@@ -585,6 +585,11 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
 .ensleg{display:flex;justify-content:space-between;color:var(--mut);font-size:11px}.enst{margin-top:4px;line-height:1.4}.enshi{color:#a3231a;font-weight:800}
 .pgaff{background:var(--card2);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:12px}.pgaff .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden;margin:5px 0}.pgaff .bar i{display:block;height:100%;background:#e0b100}
 .pgday{display:inline-block;background:#fde3c8;color:#9a4b00;font-weight:800;border-radius:999px;padding:2px 8px;font-size:11px;margin-top:4px}
+.rrow button[data-r]{line-height:1.3;min-width:0}.rn{font-size:15px}
+.addr{display:block;font-size:12.5px;color:var(--ink);opacity:.8;margin-top:1px}.dist{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.results .rrow .rmap{flex:none;width:48px;padding:0;text-align:center;font-size:19px;border-bottom:0;border-left:1px solid var(--line)}
+.fqr .addr,.fqr .dist{font-weight:400}
+.mmap{height:min(40vh,240px)}.mmb{display:flex;gap:8px}.mmb #mmok{flex:1}.mmb #mmsave{min-height:44px;border:0;background:var(--card2);font-weight:800;border-radius:14px;padding:0 14px}
 </style>
 </head>
 <body>
@@ -657,7 +662,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=43;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=44;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -706,7 +711,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V43'; // aggiornato da release.sh a ogni versione
+const APP_VER='V44'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1453,7 +1458,7 @@ const dShort=(dd,today)=>dd===today?'oggi':dd===addD(today,1)?'domani':WD[new Da
 function zoneRow(x){
  const z=x.z,k=key(z),c=zoneCalc(z),open=zOpen===k;
  const dist=place&&!x.here?km(place.lat,place.lon,z.lat,z.lon):null;
- const sub=[z.kind,x.here?'aperto ora':dist!=null?(dist<1?'meno di 1 km':f0(dist)+' km'):''].filter(Boolean).join(' · ');
+ const sub=[z.addr?z.addr.split(' · ')[0]:z.kind,x.here?'aperto ora':dist!=null?(dist<1?'meno di 1 km':f0(dist)+' km'):''].filter(Boolean).join(' · ');
  const dot=c.st!=='ok'?'#c3ccd6':c.bad&&c.bad.wr.l>=2?LVL[c.bad.wr.l]:c.wet?LVL[1]:'#3fa56b';
  // radar: quanto piove adesso in quel luogo (si aggiorna da solo appena arriva)
  const rr=rvCache[k];if(!rr||Date.now()-rr.at>=5*60*1000){if(!zRvTry[k]||Date.now()-zRvTry[k]>5*60*1000){zRvTry[k]=Date.now();radarAt(z).then(r=>{if(r)refreshZonePage(k)})}}
@@ -1623,7 +1628,7 @@ function openAm(){
   amPick={...opts[+b.dataset.ao]};draw()};
  let t;$('amq').oninput=e=>{clearTimeout(t);const q=e.target.value.trim();if(q.length<2){$('amres').innerHTML='';return}
   t=setTimeout(async()=>{const r=(await findPlaces(q)).filter(x=>AM_KINDS.includes(x.kind)||!x.kind).slice(0,5);
-   $('amres').innerHTML=r.length?r.map((x,i)=>`<button class="fqr" data-ar="${i}">${esc(x.name)}<small> · ${esc(x.admin)}</small></button>`).join(''):'<p class="note">Nessun comune trovato.</p>';
+   $('amres').innerHTML=r.length?r.map((x,i)=>`<button class="fqr" data-ar="${i}">${resHtml(x)}</button>`).join(''):'<p class="note">Nessun comune trovato.</p>';
    $('amres').onclick=ev=>{const bb=ev.target.closest('[data-ar]');if(!bb)return;const x=r[+bb.dataset.ar];
     opts.push({name:x.name,lat:x.lat,lon:x.lon,d:km(p.lat,p.lon,x.lat,x.lon)});amPick={name:x.name,lat:x.lat,lon:x.lon};$('amsw').hidden=true;$('amq').value='';$('amres').innerHTML='';draw()}},350)};
  $('amgo').onclick=()=>{const rem=$('amrem');
@@ -1816,6 +1821,22 @@ async function openRadar(p){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-radar]');if(!b)return;
  const k=b.dataset.radar;const p=k?([...favs,place].find(z=>z&&key(z)===k)):place;openRadar(p)});
 
+/* ---------- 🗺️ Mini-mappa di un risultato di ricerca ---------- */
+function openMini(x,onPick,onSave){
+ $('popbody').innerHTML=`<div class="ptop"><span class="amico" aria-hidden="true">🗺️</span><div><b id="poptitle">${esc(x.name)}</b><small>${esc(x.addr||x.admin||'')}</small></div><button class="px" id="mmx" aria-label="Chiudi">✕</button></div>
+  <div class="rvmap mmap" id="mmap"><div class="rvbase" id="mmbase"></div><i class="rvme"></i></div>
+  <p class="rvcred">${esc(distTxt(x))} · mappa ${MAP_FILE?'© Esri':'© OpenStreetMap'}</p>
+  <div class="pbtn mmb"><button id="mmok" class="pri">Scegli questo</button>${onSave?'<button id="mmsave">☆ Salva</button>':''}</div>`;
+ $('pop').hidden=false;document.body.classList.add('noscroll');
+ const close=()=>{$('pop').hidden=true;$('pop')._close=null};
+ $('pop')._close=close;$('mmx').onclick=close;$('pop').onclick=e=>{if(e.target.id==='pop')close()};
+ $('mmok').onclick=()=>{close();onPick()};if(onSave)$('mmsave').onclick=()=>{if(onSave()){$('mmsave').textContent='★ Salvato';$('mmsave').disabled=true}};
+ const map=$('mmap'),W=map.clientWidth||340,H=map.clientHeight||240,z=x.kind==='comune'||x.kind==='città'?12:15,n=256*2**z,N=2**z;
+ const wx=(+x.lon+180)/360*n,la=+x.lat*Math.PI/180,wy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;let t='';
+ for(let ty=Math.floor((wy-H/2)/256);ty<=Math.floor((wy+H/2)/256);ty++)for(let tx=Math.floor((wx-W/2)/256);tx<=Math.floor((wx+W/2)/256);tx++)
+  t+=`<img src="${OSMT(z,((tx%N)+N)%N,ty)}" onerror="this.remove()" style="left:${Math.round(tx*256-wx+W/2)}px;top:${Math.round(ty*256-wy+H/2)}px" alt="">`;
+ $('mmbase').innerHTML=t;
+}
 /* ---------- 🏅 Pagella delle fonti: impara dalle tue segnalazioni quali fonti ci azzeccano nella tua zona ---------- */
 const OBS=[{k:'sereno',e:'☀️',n:'Sereno',r:0,c:0},{k:'nuvoloso',e:'⛅',n:'Nuvoloso',r:0,c:1},{k:'coperto',e:'☁️',n:'Coperto',r:0,c:2},
  {k:'pioggerella',e:'🌦️',n:'Pioggerella',r:1},{k:'pioggia',e:'🌧️',n:'Pioggia',r:2},{k:'diluvio',e:'⛈️',n:'Diluvio',r:3},
@@ -2053,7 +2074,7 @@ function sfShow(){
 let fqt;
 $('fq').oninput=e=>{clearTimeout(fqt);const q=e.target.value.trim();if(q.length<2){$('fqres').innerHTML='';return}
  fqt=setTimeout(async()=>{const r=await findPlaces(q);if($('fq').value.trim()!==q)return;
-  $('fqres').innerHTML=r.length?r.slice(0,6).map((x,i)=>`<button class="fqr" data-fq="${i}">${esc(x.name)}${x.kind?` <span class="kind">${esc(x.kind)}</span>`:''}<small> · ${esc(x.admin)}</small></button>`).join(''):'<p class="note">Nessun risultato.</p>';$('fqres')._r=r},350)};
+  $('fqres').innerHTML=r.length?r.slice(0,6).map((x,i)=>`<button class="fqr" data-fq="${i}">${resHtml(x)}</button>`).join(''):'<p class="note">Nessun risultato.</p>';$('fqres')._r=r},350)};
 $('fsheet').addEventListener('click',e=>{
  if(e.target.id==='fsheet'){closeSfera();return}
  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
@@ -2080,19 +2101,32 @@ $('fwatch').onchange=()=>{};
 $('fbtn').onclick=()=>openSfera();
 
 /* ---------- Luoghi ---------- */
-function choose(p){if(X)closeX(true);if(!$('fsheet').hidden)closeSfera();closeSearch();selHour={};place=p;if(view==='z')view='f',$('tabZ').classList.remove('on'),$('tabF').classList.add('on');$('res').innerHTML='';$('q').value='';store.set('last',p);try{BR&&BR.setPlace(p.name,p.lat,p.lon)}catch(e){}renderChips();renderPlace();if(view==='s')setView('f');load()}
+function choose(p){if(p&&p.gps)store.set('gps',{lat:p.lat,lon:p.lon,at:Date.now()});if(X)closeX(true);if(!$('fsheet').hidden)closeSfera();closeSearch();selHour={};place=p;if(view==='z')view='f',$('tabZ').classList.remove('on'),$('tabF').classList.add('on');$('res').innerHTML='';$('q').value='';store.set('last',p);try{BR&&BR.setPlace(p.name,p.lat,p.lon)}catch(e){}renderChips();renderPlace();if(view==='s')setView('f');load()}
 /* Ricerca: comuni (Open-Meteo) + quartieri, vie e indirizzi (Photon, dati OpenStreetMap) */
 const KIND={suburb:'quartiere',neighbourhood:'quartiere',quarter:'quartiere',city_district:'quartiere',district:'quartiere',borough:'quartiere',
  aerodrome:'aeroporto',airport:'aeroporto',station:'stazione',halt:'stazione',stadium:'stadio',park:'parco',beach:'spiaggia',peak:'monte',island:'isola',hamlet:'frazione',village:'paese',town:'comune',city:'città',street:'via',residential:'via',house:'indirizzo',locality:'località'};
 function photonLabel(pr){
- const main=pr.housenumber&&pr.street?`${pr.street} ${pr.housenumber}`:pr.name||pr.street||'';
+ const main=pr.name||(pr.housenumber&&pr.street?`${pr.street} ${pr.housenumber}`:pr.street||'');
  const area=[pr.district&&pr.district!==main?pr.district:null,pr.city&&pr.city!==main?pr.city:null].filter(Boolean);
  return{name:main,admin:[...area,pr.state].filter(Boolean).join(', '),kind:KIND[pr.osm_value]||KIND[pr.type]||''};
 }
+/* indirizzo leggibile: via e civico, quartiere, CAP e città (solo le parti che ci sono) */
+function photonAddr(pr){
+ const via=[pr.street,pr.housenumber].filter(Boolean).join(' '),city=pr.city||pr.town||pr.village||'',q=pr.district||pr.locality||'';
+ const nm=pr.name||via;
+ const a=[via&&via!==nm?via:'',q&&q!==nm&&q!==city?q:''].filter(Boolean).join(', ');
+ const b=[pr.postcode,city&&city!==pr.name?city:''].filter(Boolean).join(' ');
+ return[a,b].filter(Boolean).join(' · ');
+}
+/* da dove misurare la distanza: la tua posizione GPS se c'è, altrimenti il luogo che stai guardando */
+function distFrom(){const g=store.get('gps',null);if(place&&place.gps)return{p:place,me:true};if(g&&Date.now()-g.at<12*3600e3)return{p:g,me:true};return place?{p:place,me:false}:null}
+function distTxt(x){const o=distFrom();if(!o)return'';const d=km(o.p.lat,o.p.lon,x.lat,x.lon);const t=d<1?`${Math.round(d*1000/50)*50||50} m`:d<10?f1(d).replace('.',',')+' km':f0(d)+' km';return`📍 a ${t} ${o.me?'da te':'da '+o.p.name.split(',')[0]}`}
+/* riga di un risultato di ricerca: nome · tipo / indirizzo / distanza */
+function resHtml(x){return`<b class="rn">${esc(x.name)}</b>${x.kind?` <span class="kind">${esc(x.kind)}</span>`:''}<span class="addr">${esc(x.addr||x.admin||'')}</span><span class="dist">${esc(distTxt(x))}</span>`}
 async function photon(q,lim){
  const bias=place?`&lat=${place.lat}&lon=${place.lon}`:'';
  const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${lim||5}${bias}`);
- return(j.features||[]).map(f=>({...photonLabel(f.properties||{}),lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5)})).filter(x=>x.name);
+ return(j.features||[]).map(f=>({...photonLabel(f.properties||{}),addr:photonAddr(f.properties||{}),lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5)})).filter(x=>x.name);
 }
 /* comuni (Open-Meteo) + quartieri, vie, aeroporti (Photon) senza doppioni */
 async function findPlaces(q){
@@ -2107,10 +2141,13 @@ let qt;$('q').oninput=e=>{clearTimeout(qt);const q=e.target.value.trim();if(q.le
   const r=await findPlaces(q);
   if(!r.length){$('res').innerHTML='<div class="msg">Nessun risultato (o connessione assente)</div>';return}
   const isFav=x=>favs.some(f=>key(f)===key(x));
-  $('res').innerHTML=r.slice(0,8).map((x,i)=>`<div class="rrow"><button data-r="${i}">${esc(x.name)}${x.kind?` <span class="kind">${esc(x.kind)}</span>`:''}<span class="sub"> · ${esc(x.admin)}</span></button><button class="radd" data-ra="${i}" aria-label="${isFav(x)?'Già tra le zone':'Aggiungi alle zone'}">${isFav(x)?'★':'☆'}</button></div>`).join('');
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.r];choose({name:x.name,lat:x.lat,lon:x.lon,admin:x.admin,kind:x.kind})});
+  $('res').innerHTML=r.slice(0,8).map((x,i)=>`<div class="rrow"><button data-r="${i}">${resHtml(x)}</button><button class="rmap" data-rm="${i}" aria-label="Vedi ${esc(x.name)} sulla mappa">🗺️</button><button class="radd" data-ra="${i}" aria-label="${isFav(x)?'Già tra le zone':'Aggiungi alle zone'}">${isFav(x)?'★':'☆'}</button></div>`).join('');
+  const pick=x=>choose({name:x.name,lat:x.lat,lon:x.lon,admin:x.admin,kind:x.kind,addr:x.addr||''});
+  const save=x=>{if(isFav(x))return false;favs.push({name:x.name,lat:x.lat,lon:x.lon,admin:x.admin,kind:x.kind||'',addr:x.addr||''});store.set('favs',favs);renderChips();renderAddCur();toast(`★ ${x.name} aggiunta ai preferiti`);if(view==='z')renderZones();return true};
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>pick(r[+b.dataset.r]));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.rm];openMini(x,()=>pick(x),isFav(x)?null:()=>save(x))});
   document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.ra];if(isFav(x))return;
-   favs.push({name:x.name,lat:x.lat,lon:x.lon,admin:x.admin,kind:x.kind||''});store.set('favs',favs);b.textContent='★';b.classList.add('done');renderChips();renderAddCur();toast(`★ ${x.name} aggiunta ai preferiti`);if(view==='z')renderZones()});
+   if(save(x)){b.textContent='★';b.classList.add('done')}});
  },350)};
 async function reverse(lat,lon){
  try{const j=await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`);const pr=(j.features&&j.features[0]||{}).properties;
