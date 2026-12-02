@@ -629,7 +629,7 @@ body.web:not(.ios) .phoneonly{display:none!important}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=35;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=36;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -1659,7 +1659,9 @@ function radarSlot(){
   const t=document.createElement('div');t.innerHTML=radarLineHtml(s);const kids=[...b.children];(kids[2]||kids[kids.length-1]).before(t.firstChild)});
 }
 /* pop-up della mappa: base cartografica + radar animato delle ultime 2 ore */
-const OSMT=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`; // cartina OpenStreetMap (senza chiave)
+// cartina sotto il radar: OpenStreetMap nell'app e sul sito; aprendo il file dal computer OpenStreetMap la blocca, quindi lì si usa Esri
+const MAP_FILE=location.protocol==='file:'&&!window.MeteoApp;
+const OSMT=(z,x,y)=>MAP_FILE?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 let rvAnim=null;
 async function openRadar(p){
  if(!p)return;closeMenu();
@@ -1668,7 +1670,7 @@ async function openRadar(p){
   <div class="rvtl" id="rvtl"></div>
   <div class="rvleg"><i style="background:#36bae5"></i>debole <i style="background:#004e78"></i>moderata <i style="background:#ffb700"></i>forte <i style="background:#d91b00"></i>molto forte<button id="rvplay" class="rvplay">⏸</button></div>
   <p class="rvsay" id="rvsay">Leggo il radar…</p>
-  <p class="rvcred">Dati radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a> · mappa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>`;
+  <p class="rvcred">Dati radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a> · mappa ${MAP_FILE?'© <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> e collaboratori':'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}</p>`;
  $('pop').hidden=false;document.body.classList.add('noscroll');
  const close=()=>{$('pop').hidden=true;$('pop')._close=null;clearInterval(rvAnim);rvAnim=null;if(!X&&$('fsheet').hidden)document.body.classList.remove('noscroll')};
  $('pop')._close=close;$('rvx').onclick=close;$('pop').onclick=e=>{if(e.target.id==='pop')close()};
