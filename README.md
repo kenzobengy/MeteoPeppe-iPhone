@@ -10,7 +10,8 @@ Versione di Meteo Peppe pensata per **iPhone**: si usa da Safari e si installa s
 
 ## Cosa c'è
 Previsioni a confronto tra 14 modelli meteo, fasce orarie, allarmi per le tue fasce importanti,
-I miei luoghi, Sfera di cristallo, collegamento all'Aeronautica Militare.
+I miei luoghi, Sfera di cristallo, collegamento all'Aeronautica Militare,
+radar della pioggia, «Cosa vedi adesso?» (con GPS) e pagella delle fonti con esporta/importa.
 Scorri col dito a sinistra/destra per cambiare fascia oraria.
 
 ## Cosa non c'è (solo nell'app Android)
