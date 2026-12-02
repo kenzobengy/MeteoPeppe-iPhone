@@ -537,6 +537,13 @@ body[data-sky=night] .rline{background:#1d3d66;color:#e8eef6}body[data-sky=night
 .zrv{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 6px;background:#dbe9fb;color:#1a5fb8}.zrv.lv2{background:#cfe0fb}.zrv.lv3,.zrv.lv4{background:#f9d4d0;color:#a3231a}
 .rvmap{position:relative;height:min(52vh,320px);border-radius:14px;overflow:hidden;margin-top:8px;background:#e9efe3}
 .rvbase img{position:absolute;width:256px;height:256px;max-width:none}
+.rvlay{position:absolute;inset:0;transform-origin:50% 50%}
+.rvmap{touch-action:none}
+.rvzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.rvzoom button{width:44px;height:40px;min-height:40px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:15px;display:flex;align-items:center;justify-content:center;gap:1px;color:#1c2a3c}
+.rvzoom button b{font-size:17px}.rvzoom button[disabled],.rvzoom button.max{opacity:.4}
+.rvmax{position:absolute;left:10px;right:60px;bottom:10px;margin:0;background:rgba(28,42,60,.88);color:#fff;font-size:12.5px;font-weight:700;border-radius:12px;padding:8px 10px;z-index:2;text-align:center}
+body:not(.web) .rvzoom,body.ios .rvzoom{display:none}
 .rvimg{position:absolute;left:50%;top:50%;width:1024px;height:1024px;max-width:none;transform:translate(-50%,-50%);opacity:.8;image-rendering:auto;pointer-events:none}
 .rvme{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#e5484d;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(229,72,77,.3)}
 .rvtl{display:flex;gap:3px;margin-top:8px}.rvtl i{flex:1;height:8px;border-radius:3px;background:var(--card2);cursor:pointer}.rvtl i.on{background:var(--pop)}
@@ -629,7 +636,7 @@ body.web:not(.ios) .phoneonly{display:none!important}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=36;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=37;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -1661,12 +1668,14 @@ function radarSlot(){
 /* pop-up della mappa: base cartografica + radar animato delle ultime 2 ore */
 // cartina sotto il radar: OpenStreetMap nell'app e sul sito; aprendo il file dal computer OpenStreetMap la blocca, quindi lì si usa Esri
 const MAP_FILE=location.protocol==='file:'&&!window.MeteoApp;
+const RVZMAX=9; // oltre, il radar gratuito (dettaglio massimo livello 7) diventa troppo sfocato per essere utile
 const OSMT=(z,x,y)=>MAP_FILE?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 let rvAnim=null;
 async function openRadar(p){
  if(!p)return;closeMenu();
  $('popbody').innerHTML=`<div class="ptop"><span class="amico" aria-hidden="true">📡</span><div><b id="poptitle">Radar · ${esc(p.name)}</b><small id="rvtime">Ultime 2 ore, ogni 10 minuti</small></div><button class="px" id="rvx" aria-label="Chiudi">✕</button></div>
-  <div class="rvmap" id="rvmap"><div class="rvbase" id="rvbase"></div><img class="rvimg" id="rvimg" alt=""><i class="rvme"></i></div>
+  <div class="rvmap" id="rvmap"><div class="rvlay" id="rvlay"><div class="rvbase" id="rvbase"></div><img class="rvimg" id="rvimg" alt=""></div><i class="rvme"></i><p class="rvmax" id="rvmax" hidden>🔍 Il radar non può essere più dettagliato di così</p>
+   <div class="rvzoom"><button id="rvzin" aria-label="Ingrandisci la mappa">🔍<b>+</b></button><button id="rvzout" aria-label="Rimpicciolisci la mappa">🔍<b>−</b></button></div></div>
   <div class="rvtl" id="rvtl"></div>
   <div class="rvleg"><i style="background:#36bae5"></i>debole <i style="background:#004e78"></i>moderata <i style="background:#ffb700"></i>forte <i style="background:#d91b00"></i>molto forte<button id="rvplay" class="rvplay">⏸</button></div>
   <p class="rvsay" id="rvsay">Leggo il radar…</p>
@@ -1674,12 +1683,26 @@ async function openRadar(p){
  $('pop').hidden=false;document.body.classList.add('noscroll');
  const close=()=>{$('pop').hidden=true;$('pop')._close=null;clearInterval(rvAnim);rvAnim=null;if(!X&&$('fsheet').hidden)document.body.classList.remove('noscroll')};
  $('pop')._close=close;$('rvx').onclick=close;$('pop').onclick=e=>{if(e.target.id==='pop')close()};
- // base cartografica al livello 8; il radar (livello 7, 512 px) ingrandito 2 volte combacia
- const map=$('rvmap'),W=map.clientWidth||340,H=map.clientHeight||300,z=8,n=256*2**z;
+ // base cartografica al livello z (7–10); il radar (livello 7, 512 px) ingrandito 2^(z-7) volte combacia
+ const map=$('rvmap'),W=map.clientWidth||340,H=map.clientHeight||300;
+ const draw=z=>{const n=256*2**z,N=2**z;
  const wx=(+p.lon+180)/360*n,la=+p.lat*Math.PI/180,wy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
  const tx0=Math.floor((wx-W/2)/256),ty0=Math.floor((wy-H/2)/256),tx1=Math.floor((wx+W/2)/256),ty1=Math.floor((wy+H/2)/256);let tiles='';
- for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)tiles+=`<img src="${OSMT(z,((tx%256)+256)%256,ty)}" onerror="this.remove()" style="left:${Math.round(tx*256-wx+W/2)}px;top:${Math.round(ty*256-wy+H/2)}px" alt="">`;
- $('rvbase').innerHTML=tiles;
+ for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)tiles+=`<img src="${OSMT(z,((tx%N)+N)%N,ty)}" onerror="this.remove()" style="left:${Math.round(tx*256-wx+W/2)}px;top:${Math.round(ty*256-wy+H/2)}px" alt="">`;
+ $('rvbase').innerHTML=tiles;const sz=512*2**(z-7),ri=$('rvimg');ri.style.width=ri.style.height=sz+'px';
+  $('rvzin').classList.toggle('max',z>=RVZMAX);$('rvzout').disabled=z<=7;$('rvlay').style.transform=''};
+ let rz=Math.min(RVZMAX,store.get('rvZ',8));draw(rz);
+ const zoom=d=>{if(d>0&&rz>=RVZMAX){const t=$('rvmax');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600);return}
+  const nz=Math.max(7,Math.min(RVZMAX,rz+d));if(nz===rz)return;rz=nz;store.set('rvZ',rz);draw(rz)};
+ $('rvzin').onclick=()=>zoom(1);$('rvzout').onclick=()=>zoom(-1);
+ // due dita sul telefono: durante il gesto la mappa si allarga o si stringe, al rilascio passa al livello giusto
+ let p0=null,sc=1,lastTap=0;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ map.addEventListener('touchstart',e=>{if(e.touches.length===2){p0=dist(e.touches);sc=1;e.preventDefault()}
+  else if(e.touches.length===1&&!e.target.closest('button')){const now=Date.now();if(now-lastTap<300){zoom(1);e.preventDefault()}lastTap=now}},{passive:false});
+ map.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();sc=Math.max(0.4,Math.min(5,dist(e.touches)/p0));$('rvlay').style.transform=`scale(${sc})`}},{passive:false});
+ map.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){const d=Math.round(Math.log2(sc));p0=null;$('rvlay').style.transform='';if(d)zoom(d)}});
+ map.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1:-1)},{passive:false});
  try{const m=await rvFrames();if(!m.past.length)throw new Error('nessun dato');
   const fr=m.past,imgs=fr.map(f=>{const i=new Image();i.src=rvTile(m,f,p,512);return i});let k=fr.length-1,play=true;
   $('rvtl').innerHTML=fr.map((f,i)=>`<i data-k="${i}"></i>`).join('');
