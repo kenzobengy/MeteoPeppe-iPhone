@@ -105,6 +105,7 @@ nav button.on{color:var(--ink);font-weight:700}
 .dt{display:flex;flex-direction:column;line-height:1.1}.dt b{font-size:24px}.dt span{color:var(--mut)}
 .dk{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}.dk span:first-child{color:var(--ink);font-size:14px}
 .aline{border-left:4px solid var(--l);padding:2px 0 2px 8px;margin:6px 0;font-size:13px}.aline b{display:block;font-size:14px}.aline span{color:var(--mut)}
+.aline s{opacity:.6}.aline .rien{font-style:normal;font-size:11px;padding:0 5px;border-radius:6px;background:rgba(127,127,127,.2);color:var(--mut)}
 .dal{background:var(--card);border-radius:14px;padding:6px 12px;margin:8px 0}
 .ok-line{font-size:13px;color:#6fd39a;margin:6px 0}
 .dfoot{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}.dfoot span:last-child{color:var(--acc)}
@@ -662,7 +663,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=46;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=47;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 function showFatal(msg){
@@ -711,7 +712,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V46'; // aggiornato da release.sh a ogni versione
+const APP_VER='V47'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -931,7 +932,13 @@ function render(){
  const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
  try{$('lastupd').textContent=data?'ultimo aggiornamento '+hm(data.at):'—'}catch(e){}
  $('srcCount').textContent=data?`${data.sources.length} fonti · aggiornato ${hm(data.at)}`:'Confronto tra modelli meteorologici';
- if(view==='s'){$('days').innerHTML='';renderSettings();return}
+ if(view==='s'){$('days').innerHTML='';const y=window.scrollY,k=setKeep;setKeep=null;renderSettings();
+  // resta dov'eri: la fascia che stai modificando rimane sotto il dito
+  const fix=()=>{const ri=k&&(k.i==='last'?rules.length-1:k.i),el=ri!=null&&document.querySelector(`#p-rules .rule[data-ri="${ri}"]`);
+   if(el&&k.i==='last'){el.scrollIntoView({block:'center'});return}
+   if(el&&k.top!=null){window.scrollBy(0,el.getBoundingClientRect().top-k.top);return}
+   window.scrollTo(0,k?k.y:y)};
+  fix();if(k){requestAnimationFrame(fix);setTimeout(fix,150)}return}
  $('place').hidden=view==='z';
  if(view==='z'){$('days').innerHTML='';renderZones();return}
  if(view==='a'){$('days').innerHTML='';renderAlarms();return}
@@ -1220,6 +1227,8 @@ function calPanel(){
 }
 function pushCal(){try{BR&&BR.setCalendars&&BR.setCalendars(calOn,calSel);BR&&BR.checkAlerts&&BR.checkAlerts()}catch(e){}}
 window.onCalendarPermission=ok=>{evCache=null;render()};
+let setKeep=null;
+function keepRule(i){const el=i!=null&&i!=='last'&&document.querySelector(`#p-rules .rule[data-ri="${i}"]`);setKeep={i,top:el?el.getBoundingClientRect().top:null,y:window.scrollY}}
 function renderSettings(){
  const st=id=>{const v=status[id];if(v==null)return'';if(v==='ok')return'<span class="ok">✓ dati ricevuti</span>';
   if(/nessun dato|location|area|domain/i.test(v))return'<span class="out">○ non copre questa zona: esclusa in automatico</span>';
@@ -1228,7 +1237,7 @@ function renderSettings(){
   <div class="row"><button id="s4" class="${slotMode===4?'pri':''}">4 fasce da 6 ore</button><button id="s8" class="${slotMode===8?'pri':''}">8 fasce da 3 ore</button></div></div>
  <div class="panel" id="p-rules"><h3>Le mie fasce importanti</h3>
   <p class="note">Qui pioggia, temporali, neve e vento forte fanno scattare l'allarme rosso o arancione. Gli altri giorni di pioggia hanno la luce gialla.</p>
-  ${rules.map((r,i)=>`<div class="rule"><input type="text" data-rn="${i}" value="${esc(r.n)}" aria-label="Nome fascia">
+  ${rules.map((r,i)=>`<div class="rule" data-ri="${i}"><input type="text" data-rn="${i}" value="${esc(r.n)}" aria-label="Nome fascia">
    <div class="dows">${['L','M','M','G','V','S','D'].map((x,k)=>`<button data-rd="${i}" data-k="${k+1}" class="${r.d.includes(k+1)?'on':''}">${x}</button>`).join('')}</div>
    <div class="hrs">dalle <select data-rf="${i}">${[...Array(24).keys()].map(h=>`<option${h===r.f?' selected':''}>${h}</option>`).join('')}</select>
    alle <select data-rt="${i}">${[...Array(24).keys()].map(h=>h+1).map(h=>`<option${h===r.t?' selected':''}>${h}</option>`).join('')}</select>
@@ -1255,12 +1264,12 @@ function renderSettings(){
  <p class="note">Dati dei modelli: Open-Meteo.com (CC BY 4.0). Le previsioni sono indicative.</p>`;
  const ch=()=>{alertCache=null;pushRules()};
  document.querySelectorAll('[data-rn]').forEach(x=>x.onchange=()=>{rules[+x.dataset.rn].n=x.value.trim()||'Fascia';ch()});
- document.querySelectorAll('[data-rd]').forEach(x=>x.onclick=()=>{const r=rules[+x.dataset.rd],k=+x.dataset.k;r.d=r.d.includes(k)?r.d.filter(v=>v!==k):[...r.d,k].sort();ch();render()});
- document.querySelectorAll('[data-rf]').forEach(x=>x.onchange=()=>{const r=rules[+x.dataset.rf];r.f=+x.value;if(r.t<=r.f)r.t=r.f+1;ch();render()});
- document.querySelectorAll('[data-rt]').forEach(x=>x.onchange=()=>{const r=rules[+x.dataset.rt];r.t=+x.value;if(r.f>=r.t)r.f=r.t-1;ch();render()});
- document.querySelectorAll('[data-rx]').forEach(x=>x.onclick=()=>{rules.splice(+x.dataset.rx,1);ch();render()});
- $('radd').onclick=()=>{rules.push({n:'Nuova fascia',d:[6,7],f:9,t:12});ch();render()};
- $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();render()};
+ document.querySelectorAll('[data-rd]').forEach(x=>x.onclick=()=>{const r=rules[+x.dataset.rd],k=+x.dataset.k;r.d=r.d.includes(k)?r.d.filter(v=>v!==k):[...r.d,k].sort();ch();keepRule(+x.dataset.rd);render()});
+ document.querySelectorAll('[data-rf]').forEach(x=>x.onchange=()=>{const r=rules[+x.dataset.rf];r.f=+x.value;if(r.t<=r.f)r.t=r.f+1;ch();keepRule(+x.dataset.rf);render()});
+ document.querySelectorAll('[data-rt]').forEach(x=>x.onchange=()=>{const r=rules[+x.dataset.rt];r.t=+x.value;if(r.f>=r.t)r.f=r.t-1;ch();keepRule(+x.dataset.rt);render()});
+ document.querySelectorAll('[data-rx]').forEach(x=>x.onclick=()=>{keepRule(null);rules.splice(+x.dataset.rx,1);ch();render()});
+ $('radd').onclick=()=>{rules.push({n:'Nuova fascia',d:[6,7],f:9,t:12});ch();keepRule('last');render()};
+ $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();keepRule(null);render()};
  $('silent').onchange=e=>{store.set('silent',e.target.checked);try{BR&&BR.setSilent&&BR.setSilent(e.target.checked)}catch(x){}toast(e.target.checked?'🔕 Notifiche silenziose attive':'🔔 Notifiche con suono')};
  $('wthr').onchange=e=>{windThr=Math.max(10,Math.min(80,+e.target.value||30));ch()};
  const sw=$('calsw');if(sw)sw.onclick=()=>{calOn=!calOn;store.set('calOn',calOn);evCache=null;pushCal();render();try{if(calOn&&!BR.calendarAllowed())BR.requestCalendar()}catch(e){}};
@@ -1306,22 +1315,26 @@ let seenAl=new Set(store.get('seenAl',[])),lastOpen=store.get('lastOpen',0);
 const ruleIcon=n=>/tennis/i.test(n)?'🎾':/sport/i.test(n)?'🏃':/lavoro|rientro|andata/i.test(n)?'🏍️':/sabato|domenica/i.test(n)?'☀️':/bici/i.test(n)?'🚲':'🎯';
 const whyIcon=w=>/temporale/.test(w)?'⛈️':/neve/.test(w)?'❄️':/pioggia/.test(w)?'☔':/vento/.test(w)?'💨':'⚠️';
 function alarmItems(){
- if(!data)return[];const al=alerts(),out=[];
- al.list.filter(x=>x.l>=2).forEach(x=>out.push({k:`r|${data.dates[x.i]}|${x.rule}|${x.l}`,i:x.i,l:x.l,h:x.f,ic:whyIcon(x.why),title:`${x.rule} ${hh2(x.f)}–${hh2(x.t)}`,w:x.why}));
- events().filter(x=>x.l>=2).forEach(x=>{const w=x.where||{};out.push({k:`e|${x.id}|${x.l}`,i:x.dayI,l:x.l,ev:1,h:new Date(x.begin).getHours(),ic:'📅',
+ if(!data)return[];const al=alerts(),out=[],now=Date.now();
+ const endAt=(i,h)=>{const d=new Date(data.dates[i]+'T00:00:00');d.setHours(h);return +d}; // fine fascia: passata = sparisce
+ al.list.filter(x=>x.l>=2&&endAt(x.i,x.t)>now).forEach(x=>out.push({k:`r|${data.dates[x.i]}|${x.rule}|${x.l}`,i:x.i,l:x.l,h:x.f,ic:whyIcon(x.why),title:`${x.rule} ${hh2(x.f)}–${hh2(x.t)}`,w:x.why}));
+ events().filter(x=>x.l>=2&&Math.max(x.end||0,x.begin+60000)>now).forEach(x=>{const w=x.where||{};out.push({k:`e|${x.id}|${x.l}`,i:x.dayI,l:x.l,ev:1,h:new Date(x.begin).getHours(),ic:'📅',
   title:`${x.hm.slice(0,5)} ${x.title}${w.state==='remote'&&w.label?' · '+w.label.split(',')[0]:''}`,w:x.why})});
- al.day.forEach((l,i)=>{if(l===1){const r=al.rain[i];out.push({k:`y|${data.dates[i]}`,i,l:1,h:r.length?+r[0].slice(0,2):-1,ic:'🌂',title:'Pioggia fuori dalle tue fasce',w:r.join(', ')})}});
+ al.day.forEach((l,i)=>{const r=(al.rain[i]||[]).filter(t=>endAt(i,+t.slice(3,5))>now);if(l===1&&r.length){out.push({k:`y|${data.dates[i]}`,i,l:1,h:r.length?+r[0].slice(0,2):-1,ic:'🌂',title:'Pioggia fuori dalle tue fasce',w:r.join(', ')})}});
  return out.sort((a,b)=>a.i-b.i||b.l-a.l||a.h-b.h);
 }
 function nlog(){try{return calApi()&&BR.getNotifications?JSON.parse(BR.getNotifications())||[]:[]}catch(e){return[]}}
+// registro "pulito": niente più vecchio di un giorno, niente fasce passate; le righe non più confermate restano barrate («rientrato»)
+function nlogLive(){const now=Date.now();return nlog().filter(x=>now-x.t<864e5).map(x=>{const ls=x.lines||[];if(!x.items)return{...x,L:ls.map(s=>({s}))};
+ const L=ls.map((s,j)=>({s,it:x.items[j]||{}})).filter(o=>!(o.it.e&&o.it.e<=now)).map(o=>({s:o.s,x:!!o.it.x}));return L.length?{...x,L}:null}).filter(Boolean)}
 function updateBell(){
- const n=alarmItems().filter(x=>!seenAl.has(x.k)).length+nlog().filter(x=>x.t>lastOpen).length;
+ const n=alarmItems().filter(x=>!seenAl.has(x.k)).length+nlogLive().filter(x=>x.t>lastOpen&&x.L.some(o=>!o.x)).length;
  const b=$('bdg');b.hidden=!n;b.textContent=n>9?'9+':n;
  $('tabA').setAttribute('aria-label',n?`Allarmi: ${n} novità`:'Allarmi');
 }
 function renderAlarms(){
  if(!data){$('main').innerHTML='<div class="msg">Scegli un posto con la 🔍 per vedere gli allarmi.</div>';return}
- const items=alarmItems(),log=nlog().sort((a,b)=>b.t-a.t);
+ const items=alarmItems(),log=nlogLive().sort((a,b)=>b.t-a.t);
  const dt=t=>new Date(t).toLocaleString('it-IT',{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const groups=[];items.forEach(x=>{let g=groups.find(g=>g.i===x.i);if(!g)groups.push(g={i:x.i,list:[]});g.list.push(x)});
  $('main').innerHTML=`<h2 class="sec">🔔 Allarmi</h2><p class="note">${esc(place.name)} · prossimi 10 giorni</p>
@@ -1333,7 +1346,7 @@ function renderAlarms(){
   <button class="alink" data-goset="p-rules">Modifica fasce e soglia del vento (${windThr} km/h) ›</button>
   ${calReady()?'':`<button class="alink andonly" data-goset="p-cal">📅 Avvisi sugli impegni del calendario ›</button>`}</div>
  <h2 class="sec andonly">Notifiche ricevute</h2>
- <div class="abox andonly">${!calApi()?'<p class="note">Le notifiche sul telefono arrivano dall\'app Android.</p>':log.length?log.slice(0,30).map(x=>`<div class="aline" style="--l:${esc(x.c||'#3d8fb0')}"><b>${x.t>lastOpen?'<span class="new">Nuova</span> ':''}${esc(x.title)}</b><span>${esc(dt(x.t))} · ${esc((x.lines||[]).join(' · '))}</span></div>`).join('')+'<button class="more" id="nclear">Svuota l\'elenco</button>':'<p class="note">Ancora nessuna notifica.</p>'}</div>`;
+ <div class="abox andonly">${!calApi()?'<p class="note">Le notifiche sul telefono arrivano dall\'app Android.</p>':log.length?log.slice(0,30).map(x=>`<div class="aline" style="--l:${esc(x.c||'#3d8fb0')}"><b>${x.t>lastOpen&&x.L.some(o=>!o.x)?'<span class="new">Nuova</span> ':''}${esc(x.title)}</b><span>${esc(dt(x.t))} · ${x.L.map(o=>o.x?`<s>${esc(o.s)}</s> <em class="rien">rientrato</em>`:esc(o.s)).join(' · ')}</span></div>`).join('')+'<button class="more" id="nclear">Svuota l\'elenco</button>':'<p class="note">Ancora nessuna notifica.</p>'}</div>`;
  // visti: il pallino rosso si spegne
  seenAl=new Set(items.map(x=>x.k));store.set('seenAl',[...seenAl].slice(-300));lastOpen=Date.now();store.set('lastOpen',lastOpen);setTimeout(updateBell,0);
  document.querySelectorAll('[data-aopen]').forEach(b=>b.onclick=()=>{const i=+b.dataset.aopen,h=+b.dataset.ah;if(h>=0)selHour[i]=h;showTab('f');detail=i===0?null:i;render();
