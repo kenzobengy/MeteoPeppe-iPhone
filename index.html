@@ -568,9 +568,11 @@ body:not(.web) .rvzoom,body.ios .rvzoom{display:none}
 .rvsay{font-size:13px;line-height:1.4;margin:8px 0 0}.rvcred{font-size:10.5px;color:var(--mut);text-align:right;margin:6px 0 0}.rvcred a{color:var(--mut)}
 .obgps{font-size:12.5px;background:var(--card2);border-radius:12px;padding:8px 10px;margin:8px 0}.obgps small{display:block;color:var(--mut)}
 .obgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.obw{background:var(--card2);border:0;box-shadow:none;border-radius:14px;padding:8px 4px;min-height:auto;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.obw i{font-style:normal;font-size:26px}
+.obw{background:var(--card2);border:0;box-shadow:none;border-radius:14px;padding:6px 4px;min-height:auto;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.obw i{font-style:normal;font-size:22px}
 .obw.on{outline:3px solid var(--pop);background:rgba(47,111,222,.12)}
-.obsub{font-size:12px;font-weight:800;margin:10px 0 6px}.obchips{display:flex;gap:6px;flex-wrap:wrap}
+.obsub{font-size:12px;font-weight:800;margin:8px 0 5px}
+/* «Invia» sempre visibile in fondo alla finestra, anche quando il contenuto scorre */
+.obfoot{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--card);box-shadow:0 -8px 14px -10px rgba(0,0,0,.35);z-index:2}.obchips{display:flex;gap:6px;flex-wrap:wrap}
 .obt{display:inline-flex;align-items:center;gap:4px;font-size:13px}.obt input{width:72px;min-height:34px;border:1px solid var(--line);border-radius:999px;padding:0 10px;background:var(--card);color:var(--ink);font-size:14px}.obt small{color:var(--mut);font-size:11px}
 .pgsub{grid-column:1/-1;font-size:11.5px;color:var(--mut);margin-top:-4px}
 .obc{min-height:34px;padding:0 10px;border:0;box-shadow:none;background:var(--card2);border-radius:999px;font-size:12px}.obc.on{background:var(--pop);color:#fff}
@@ -680,7 +682,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=49;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=50;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -731,7 +733,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V49'; // aggiornato da release.sh a ogni versione
+const APP_VER='V50'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -982,7 +984,7 @@ function sunInline(i){const z=data.sun&&data.sun[data.dates[i]];return(z?`<span>
 function warnChips(i){
  const al=alerts(),c=[];
  al.list.filter(x=>x.i===i).sort((a,b)=>b.l-a.l||a.f-b.f).forEach(x=>c.push([LVL[x.l],`${x.ic||whyIcon(x.why)} ${x.rule.replace(/ dal lavoro| al lavoro/,'')} ${hh2(x.f)}–${hh2(x.t)} · ${x.why.split(' (')[0].replace(' delle fonti','')}`]));
- if(calReady())events().filter(x=>x.dayI===i&&x.l>=2).forEach(x=>c.push([x.l>=3?LVL[3]:'var(--ev)',`📅 ${x.hm.slice(0,5)} ${x.title} · ${x.why.split(' (')[0].replace(' delle fonti','')}`]));
+ if(calReady())events().filter(x=>x.dayI===i&&x.l>=2).forEach(x=>c.push([x.l>=3?LVL[3]:'var(--ev)',`${evIcon(x.title)} ${x.hm.slice(0,5)} ${x.title} · ${x.why.split(' (')[0].replace(' delle fonti','')}`]));
  if((al.rain[i]||[]).length&&!al.list.some(x=>x.i===i))c.push([LVL[1],`🌂 Pioggia ${al.rain[i].join(', ')}`]);
  const z=data.sun&&data.sun[data.dates[i]],dow=((new Date(data.dates[i]+'T12:00:00').getDay()+6)%7)+1;
  const dark=z?rules.filter(r=>r.d.includes(dow)&&(r.t*60>z.s||r.f*60<z.r)&&!/tennis|sport/i.test(r.n)):[];
@@ -1082,7 +1084,7 @@ function whereTxt(x){
 }
 function evLine(x,withDay){
  const a=x.agg;const w=!x.covered?'previsioni non ancora disponibili':x.l?x.why:a?`${a.cond} · ${f0(a.tmean)}° · pioggia ${Math.round(a.pRain*100)}%`:'';
- return`<button class="ev" data-open="${x.dayI}" style="--l:${x.l?LVL[x.l]:'var(--ev)'}"><b>${x.l?'⚠️ ':'📅 '}${withDay?dayName(x.dayI)+' · ':''}${x.hm} · ${esc(x.title)}</b><span>${esc(w)}${whereTxt(x)}</span></button>`;
+ return`<button class="ev" data-open="${x.dayI}" style="--l:${x.l?LVL[x.l]:'var(--ev)'}"><b>${evIcon(x.title)} ${withDay?dayName(x.dayI)+' · ':''}${x.hm} · ${esc(x.title)}</b><span>${esc(w)}${whereTxt(x)}</span></button>`;
 }
 function eventsSection(){
  if(!calReady())return'';
@@ -1102,7 +1104,7 @@ function peppe(asObj){
  const tom=al.list.filter(x=>x.i===1).sort((a,b)=>b.l-a.l)[0];
  const rest=aggRange(data.dates[0],Math.floor(m/60),24).agg;
  const t=(face,b,sp)=>asObj?{face,b,sp}:`<div class="tip"><div class="face">${face}</div><div><b>${b}</b><span>${sp}</span></div></div>`;
- if(ev)return t('📅',`Occhio a «${esc(ev.title)}»`,`${ev.dayI===0?'Oggi':'Domani'} alle ${ev.hm.slice(0,5)}: ${esc(ev.why)}.`);
+ if(ev)return t(evIcon(ev.title),`Occhio a «${esc(ev.title)}»`,`${ev.dayI===0?'Oggi':'Domani'} alle ${ev.hm.slice(0,5)}: ${esc(ev.why)}.`);
  if(today){const rain=/pioggia|temporale|neve/.test(today.why);
   return t(rain?'☔':'💨',`${today.rule} ${hh2(today.f)}–${hh2(today.t)}: ${rain?'si rischia di bagnarsi!':'vento forte!'}`,
    rain?'Mantella in moto, parafanghi in bici, e per lo sport forse meglio al coperto.':'In bici si fatica e in moto occhio alle raffiche.')}
@@ -1139,7 +1141,7 @@ function dayCard(i){
   <div class="dtop"><b>${fullDay(i)}</b>${lv?`<span class="pill">${LVLN[lv]}</span>`:''}</div>
   <div class="dmid">${icon(a.cond)}<div class="dt"><b>${f0(a.tmaxMean)}°</b><span>${f0(a.tminMean)}°</span></div>
    <div class="dk"><span>${a.cond}</span><span>Pioggia ${Math.round(a.pRain*100)}% · ${f1(a.mmMean)} mm</span><span>Vento fino a ${f0(a.windPeak)} km/h · raff. ${f0(a.gustMean)}</span></div></div>
-  ${lines}${calReady()?events().filter(x=>x.dayI===i&&x.l>=2).slice(0,2).map(x=>`<div class="aline" style="--l:var(--ev)"><b>📅 ${x.hm.slice(0,5)} ${esc(x.title)}</b><span>${esc(x.why)}</span></div>`).join(''):''}
+  ${lines}${calReady()?events().filter(x=>x.dayI===i&&x.l>=2).slice(0,2).map(x=>`<div class="aline" style="--l:var(--ev)"><b>${evIcon(x.title)} ${x.hm.slice(0,5)} ${esc(x.title)}</b><span>${esc(x.why)}</span></div>`).join(''):''}
   ${sunLine(i,true)}
   <div class="dfoot"><span>Accordo ${a.score}/100 · ${a.n} fonti</span><span>Fasce orarie ›</span></div></button>`;
 }
@@ -1358,12 +1360,30 @@ function pickIcon(i){
  const close=()=>{$('pop').hidden=true;$('pop')._close=null;if(!X&&$('fsheet').hidden)document.body.classList.remove('noscroll')};
  $('pop')._close=close;$('icx').onclick=close;$('pop').onclick=e=>{if(e.target.id==='pop')close();const b=e.target.closest('[data-ic]');if(b){r.ic=b.dataset.ic||undefined;if(!r.ic)delete r.ic;alertCache=null;pushRules();close();keepRule(i);render()}};
 }
+/* icona di un impegno dal titolo: prima le tue fasce (parola del nome), poi le parole chiave, altrimenti 📅 */
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const EVSTOP=new Set(['miei','mie','dal','del','della','alla','allo','sera','serale','serata','fascia','nuova','andata','rientro','lavoro','sabato','domenica','aperto','mattina']);
+const EVKW=[['🎾','tennis padel'],['⚽','calcetto calcio partita'],['🎳','bowling'],['🏈','football rugby'],['🏀','basket pallacanestro'],['🏐','pallavolo volley'],['🏓','ping pong pingpong'],
+ ['🏃','corsa running jogging maratona'],['🏊','piscina nuoto'],['🚴','bici ciclismo pedalata'],['🥾','trekking escursione camminata'],['🏋️','palestra gym'],['⛳','golf'],['🎣','pesca'],['🏄','surf'],['🎿','sci'],['🧘','yoga pilates'],
+ ['🍻','birra aperitivo apericena pub'],['☕','caffe colazione'],['🍿','cinema film'],['🍕','pizza pizzeria'],['🌭','panino'],['🍽️','cena pranzo ristorante trattoria'],['🍦','gelato gelateria'],['🍷','vino degustazione enoteca'],
+ ['💃','ballo balli ballare discoteca danza'],['🎉','festa compleanno party'],['🎤','concerto karaoke'],
+ ['🏖️','mare spiaggia lido'],['🚤','barca'],['🏛️','museo mostra'],['🏰','castello'],['🎡','luna park lunapark giostre'],['🎢','gardaland'],['⛪','chiesa messa matrimonio battesimo'],['📸','foto servizio fotografico'],
+ ['✈️','volo aereo aeroporto'],['🚆','treno stazione'],['⛴️','traghetto nave'],['🏍️','moto'],['🚗','auto macchina'],
+ ['🛒','spesa supermercato'],['🐕','cane veterinario'],['🏫','scuola'],['💼','riunione lavoro ufficio meeting'],['🌳','parco picnic']];
+function evIcon(title){
+ const t=' '+norm(title).replace(/[^a-z0-9]+/g,' ')+' ',has=w=>t.includes(' '+w+' ');
+ for(const r of rules){const ws=norm(r.n).replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>=4&&!EVSTOP.has(w));if(ws.some(has))return ruleIc(r)}
+ const pl=w=>has(w)||(w.length>=5&&[w+'s',w.slice(0,-1)+'e',w.slice(0,-1)+'i'].some(has)); // anche i plurali (partite, cene, concerti)
+ for(const [ic,l] of EVKW)if(l.split(' ').some(pl))return ic;
+ if(t.includes(' ping pong '))return '🏓';
+ return '📅';
+}
 const whyIcon=w=>/temporale/.test(w)?'⛈️':/neve/.test(w)?'❄️':/pioggia/.test(w)?'☔':/vento/.test(w)?'💨':'⚠️';
 function alarmItems(){
  if(!data)return[];const al=alerts(),out=[],now=Date.now();
  const endAt=(i,h)=>{const d=new Date(data.dates[i]+'T00:00:00');d.setHours(h);return +d}; // fine fascia: passata = sparisce
  al.list.filter(x=>x.l>=2&&endAt(x.i,x.t)>now).forEach(x=>out.push({k:`r|${data.dates[x.i]}|${x.rule}|${x.l}`,i:x.i,l:x.l,h:x.f,ic:x.ic||whyIcon(x.why),ring:1,title:`${x.rule} ${hh2(x.f)}–${hh2(x.t)}`,w:x.why}));
- events().filter(x=>x.l>=2&&Math.max(x.end||0,x.begin+60000)>now).forEach(x=>{const w=x.where||{};out.push({k:`e|${x.id}|${x.l}`,i:x.dayI,l:x.l,ev:1,h:new Date(x.begin).getHours(),ic:'📅',
+ events().filter(x=>x.l>=2&&Math.max(x.end||0,x.begin+60000)>now).forEach(x=>{const w=x.where||{};out.push({k:`e|${x.id}|${x.l}`,i:x.dayI,l:x.l,ev:1,h:new Date(x.begin).getHours(),ic:evIcon(x.title),ring:1,
   title:`${x.hm.slice(0,5)} ${x.title}${w.state==='remote'&&w.label?' · '+w.label.split(',')[0]:''}`,w:x.why})});
  al.day.forEach((l,i)=>{const r=(al.rain[i]||[]).filter(t=>endAt(i,+t.slice(3,5))>now);if(l===1&&r.length){out.push({k:`y|${data.dates[i]}`,i,l:1,h:r.length?+r[0].slice(0,2):-1,ic:'🌂',title:'Pioggia fuori dalle tue fasce',w:r.join(', ')})}});
  return out.sort((a,b)=>a.i-b.i||b.l-a.l||a.h-b.h);
@@ -1957,8 +1977,8 @@ function openObs(){
   <div class="obsub">Vento (facoltativo)</div><div class="obchips">${OBW.map((o,i)=>`<button class="obc" data-obw="${i}" title="${o.d} km/h">${o.e} ${o.n}</button>`).join('')}</div>
   <div class="obsub">In più (facoltativo)</div><div class="obchips">${OBX.filter(o=>!o.old).map(o=>`<button class="obc" data-obx="${o.k}">${o.e} ${o.n}</button>`).join('')}
    <label class="obt">🌡️ <input id="obtemp" type="text" inputmode="decimal" maxlength="5" placeholder="°C"> <small>se hai un termometro</small></label></div>
-  <p class="note">La segnalazione resta sul tuo telefono: serve a confrontare le fonti con quello che vedi e a capire chi ci azzecca nella tua zona.</p>
-  <div class="pbtn"><button id="obsend" class="pri" disabled>Invia la segnalazione</button></div>`;
+  <p class="note">Resta sul tuo telefono: serve a capire quale fonte ci azzecca nella tua zona.</p>
+  <div class="pbtn obfoot"><button id="obsend" class="pri" disabled>Invia la segnalazione</button></div>`;
  $('pop').hidden=false;document.body.classList.add('noscroll');
  const stop=()=>{if(obsWatch!=null){try{navigator.geolocation.clearWatch(obsWatch)}catch(e){}obsWatch=null}};
  const close=()=>{stop();$('pop').hidden=true;$('pop')._close=null;if(!X&&$('fsheet').hidden)document.body.classList.remove('noscroll')};
