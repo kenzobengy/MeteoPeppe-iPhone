@@ -574,6 +574,7 @@ body:not(.web) .rvzoom,body.ios .rvzoom{display:none}
 /* «Invia» sempre visibile in fondo alla finestra, anche quando il contenuto scorre */
 .obfoot{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--card);box-shadow:0 -8px 14px -10px rgba(0,0,0,.35);z-index:2}.obchips{display:flex;gap:6px;flex-wrap:wrap}
 .obt{display:inline-flex;align-items:center;gap:4px;font-size:13px}.obt input{width:72px;min-height:34px;border:1px solid var(--line);border-radius:999px;padding:0 10px;background:var(--card);color:var(--ink);font-size:14px}.obt small{color:var(--mut);font-size:11px}
+.pgseed{font-size:12.5px;background:rgba(63,165,107,.14);border-radius:12px;padding:8px 10px;margin:8px 0}
 .pgsub{grid-column:1/-1;font-size:11.5px;color:var(--mut);margin-top:-4px}
 .obc{min-height:34px;padding:0 10px;border:0;box-shadow:none;background:var(--card2);border-radius:999px;font-size:12px}.obc.on{background:var(--pop);color:#fff}
 #obsend[disabled]{opacity:.45}
@@ -682,7 +683,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=50;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=51;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -733,7 +734,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V50'; // aggiornato da release.sh a ogni versione
+const APP_VER='V51'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1057,18 +1058,21 @@ function events(){
  let raw=[];try{raw=JSON.parse(BR.getEvents())||[]}catch(e){raw=[]}
  const out=[];
  for(const ev of raw){
-  const b=new Date(ev.begin),e=new Date(Math.max(ev.end,ev.begin+60000));
-  const where=evPlace(ev);
+  const b=new Date(ev.begin),e=new Date(Math.max(ev.end,ev.begin+60000)),M=30*60000;
+  const where=evPlace(ev),indoor=evIndoor(ev);
   let worst=null,dayI=data.dates.indexOf(ld(b));
-  for(let d=new Date(b.getFullYear(),b.getMonth(),b.getDate());d<=e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+  // all'aperto: da mezz'ora prima a mezz'ora dopo; al chiuso: solo andata e ritorno (mezz'ora ciascuno)
+  const wins=indoor?[[new Date(+b-M),b,'andata'],[e,new Date(+e+M),'ritorno']]:[[new Date(+b-M),new Date(+e+M),'']];
+  for(const [wb,we,lab] of wins)for(let d=new Date(wb.getFullYear(),wb.getMonth(),wb.getDate());d<=we;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
    const ds=ld(d),i=data.dates.indexOf(ds);if(i<0)continue;if(dayI<0)dayI=i;
-   const from=ds===ld(b)?b.getHours():0;let to=ds===ld(e)?e.getHours()+(e.getMinutes()>0?1:0):24;if(to<=from)to=from+1;
+   const from=ds===ld(wb)?wb.getHours():0;let to=ds===ld(we)?we.getHours()+(we.getMinutes()>0?1:0):24;if(to<=from)to=from+1;
    const {agg}=aggRange(ds,from,Math.min(24,to),where.srcs);if(!agg)continue;const k=risk(agg);
-   if(!worst||k.l>worst.l)worst={l:k.l,why:k.why,agg};
+   if(!worst||k.l>worst.l)worst={l:k.l,why:k.why,agg,lab};
   }
+  if(indoor&&worst){if(worst.l>2)worst.l=2;if(worst.l)worst.why=`🏠 al chiuso · conta lo spostamento (${worst.lab}): ${worst.why}`}
   if(dayI<0)continue;
-  out.push({...ev,where,dayI,l:worst?worst.l:0,why:worst?worst.why:'',agg:worst&&worst.agg,
-   hm:`${pad2(b.getHours())}:${pad2(b.getMinutes())}–${pad2(e.getHours())}:${pad2(e.getMinutes())}`,covered:!!worst});
+  out.push({...ev,title:String(ev.title||'').replace(/\s*#(chiuso|aperto)\b/gi,'').trim()||ev.title,where,dayI,l:worst?worst.l:0,why:worst?worst.why:'',agg:worst&&worst.agg,
+   hm:`${pad2(b.getHours())}:${pad2(b.getMinutes())}–${pad2(e.getHours())}:${pad2(e.getMinutes())}`,covered:!!worst,indoor});
  }
  return evCache=out;
 }
@@ -1278,6 +1282,9 @@ function renderSettings(){
   <div class="field"><label for="wthr">Vento forte da (km/h) — moto e bici</label><input id="wthr" type="number" min="10" max="80" value="${windThr}"></div>
   <div class="field"><label for="gthr">Raffiche da (km/h) — arancio da qui, rosso da +15</label><input id="gthr" type="number" min="20" max="100" value="${gustThr}"></div></div>
  <div class="panel andonly" id="p-notif"><h3>🔔 Notifiche</h3>
+  ${(()=>{let m=['1','07:00'];try{if(BR&&BR.getMorning)m=String(BR.getMorning()).split('|')}catch(e){}
+   return`<label class="pchk"><input type="checkbox" id="morning" ${m[0]==='1'?'checked':''}> <span><b>☀️ Riepilogo del mattino</b><br><small>ogni mattina le fasce e gli impegni a rischio della giornata, per scegliere subito con che mezzo muoverti; se è tutto tranquillo non arriva niente</small></span></label>
+   <div class="field"><label for="mornat">Ora del riepilogo</label><input id="mornat" type="time" value="${esc(m[1]||'07:00')}"></div>`})()}
   <label class="pchk"><input type="checkbox" id="silent" ${store.get('silent',false)?'checked':''}> <span><b>🔕 Notifiche silenziose</b><br><small>arrivano lo stesso (avvisi, pioggia, impegni, sfera), ma senza suono né vibrazione</small></span></label></div>
  <div class="panel andonly" id="p-cal"><h3>📅 I miei calendari</h3>${calPanel()}</div>
  <div class="panel"><h3>Luogo predefinito all'avvio</h3>
@@ -1304,6 +1311,8 @@ function renderSettings(){
  document.querySelectorAll('[data-ric]').forEach(x=>x.onclick=()=>{keepRule(+x.dataset.ric);pickIcon(+x.dataset.ric)});
  $('radd').onclick=()=>{rules.push({n:'Nuova fascia',d:[6,7],f:9,t:12});ch();keepRule('last');render()};
  $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();keepRule(null);render()};
+ const morn=()=>{try{BR&&BR.setMorning&&BR.setMorning($('morning').checked,$('mornat').value||'07:00')}catch(x){}};
+ if($('morning')){$('morning').onchange=()=>{morn();toast($('morning').checked?'☀️ Riepilogo del mattino alle '+($('mornat').value||'07:00'):'Riepilogo del mattino spento')};$('mornat').onchange=()=>{morn();toast('☀️ Riepilogo alle '+($('mornat').value||'07:00'))}}
  $('silent').onchange=e=>{store.set('silent',e.target.checked);try{BR&&BR.setSilent&&BR.setSilent(e.target.checked)}catch(x){}toast(e.target.checked?'🔕 Notifiche silenziose attive':'🔔 Notifiche con suono')};
  $('wthr').onchange=e=>{windThr=Math.max(10,Math.min(80,+e.target.value||30));ch()};
  $('gthr').onchange=e=>{gustThr=Math.max(20,Math.min(100,+e.target.value||45));ch()};
@@ -1370,6 +1379,11 @@ const EVKW=[['🎾','tennis padel'],['⚽','calcetto calcio partita'],['🎳','b
  ['🏖️','mare spiaggia lido'],['🚤','barca'],['🏛️','museo mostra'],['🏰','castello'],['🎡','luna park lunapark giostre'],['🎢','gardaland'],['⛪','chiesa messa matrimonio battesimo'],['📸','foto servizio fotografico'],
  ['✈️','volo aereo aeroporto'],['🚆','treno stazione'],['⛴️','traghetto nave'],['🏍️','moto'],['🚗','auto macchina'],
  ['🛒','spesa supermercato'],['🐕','cane veterinario'],['🏫','scuola'],['💼','riunione lavoro ufficio meeting'],['🌳','parco picnic']];
+/* al chiuso o all'aperto (titolo e note; #chiuso / #aperto per correggere); nel dubbio all'aperto */
+const EVIN='cinema teatro palestra gym piscina bowling ristorante trattoria pizzeria osteria cena pranzo apericena museo mostra riunione meeting ufficio medico dottore dentista ospedale visita analisi scuola lezione corso spesa supermercato discoteca karaoke pub bar caffe colazione chiesa messa biblioteca centro commerciale parrucchiere estetista'.split(' ');
+const EVOUT='tennis padel calcetto calcio corsa running jogging bici ciclismo trekking escursione camminata mare spiaggia lido parco picnic barca luna park giostre moto golf pesca surf sci grigliata barbecue mercato sagra passeggiata giro'.split(' ');
+function evIndoor(ev){const raw=String((ev.title||'')+' '+(ev.desc||'')).toLowerCase();if(raw.includes('#aperto'))return false;if(raw.includes('#chiuso'))return true;
+ const t=' '+norm(raw).replace(/[^a-z0-9]+/g,' ')+' ';if(EVOUT.some(w=>t.includes(' '+w+' ')))return false;return EVIN.some(w=>t.includes(' '+w+' '))}
 function evIcon(title){
  const t=' '+norm(title).replace(/[^a-z0-9]+/g,' ')+' ',has=w=>t.includes(' '+w+' ');
  for(const r of rules){const ws=norm(r.n).replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>=4&&!EVSTOP.has(w));if(ws.some(has))return ruleIc(r)}
@@ -1939,6 +1953,10 @@ const OBX=[{k:'grandine',e:'🧊',n:'Grandine'},{k:'allagate',e:'🌊',n:'Strade
 const OBW=[{e:'🍃',n:'Calmo',d:'sotto 12 km/h'},{e:'🌬️',n:'Moderato',d:'12–30'},{e:'💨',n:'Forte',d:'30–50'},{e:'🌪️',n:'Burrasca',d:'oltre 50'}];
 const wLv=v=>v==null?null:v<12?0:v<30?1:v<50?2:3;
 let pag=store.get('pag',[]),oss=store.get('oss',[]),pagOn=store.get('pagOn',true);
+/* pagella di partenza: l'esperienza di Peppe (Palermo, coordinate arrotondate a circa 1 km), solo per chi non ha ancora una pagella */
+const PAG_SEED={"lat":38.15,"lon":13.37,"name":"Palermo","n":44,"s":{"ECMWF IFS 9 km":[38.241666666666674,48],"ECMWF AIFS (IA)":[37.5,47],"DWD ICON":[38.24999999999999,48],"NOAA GFS":[37.86666666666667,48],"Météo-France":[39.71666666666667,49],"UK Met Office":[39.85833333333333,48],"ItaliaMeteo ICON-2I":[39.99166666666666,48],"JMA":[38.23333333333332,49],"GEM Canada":[38.87500000000001,49],"CMA GRAPES":[34.30000000000001,48]},"st":{"ECMWF IFS 9 km":[1.4166666666666667,2],"ECMWF AIFS (IA)":[1.2666666666666666,2],"DWD ICON":[1.4333333333333333,2],"NOAA GFS":[1.7333333333333334,2],"Météo-France":[1.7000000000000002,2],"UK Met Office":[1.65,2],"ItaliaMeteo ICON-2I":[1.85,2],"JMA":[1.4000000000000001,2],"GEM Canada":[1.6166666666666667,2],"CMA GRAPES":[0.7999999999999998,2]},"upd":1796896824830,"seed":44};
+if(!pag.length&&!store.get('pagSeed',false)){pag=[JSON.parse(JSON.stringify(PAG_SEED))];store.set('pag',pag)}
+store.set('pagSeed',true);
 const PAG_KM=10,PAG_MIN=5,PAG_FULL=30;
 const pagEff=z=>z?(z.eff??z.n??0):0; // segnalazioni «pesate»: nei giorni difficili valgono doppio
 /* voto di una fonte per l'ora della segnalazione (0..1) */
@@ -2042,23 +2060,26 @@ function openPag(){
  const name=z?(z.name||(p&&p.name)||'la tua zona'):(p?p.name:'la tua zona');
  $('popbody').innerHTML=`<div class="ptop"><span class="amico" aria-hidden="true">🏅</span><div><b id="poptitle">Pagella delle fonti</b><small>${esc(name)}${z?` · ${z.n} segnalazion${z.n===1?'e':'i'}`:''}</small></div><button class="px" id="pgx" aria-label="Chiudi">✕</button></div>
   ${z?(()=>{const ef=pagEff(z),pc=Math.min(100,Math.round(100*ef/PAG_FULL)),hardToday=oss.some(x=>x.hard&&new Date(x.at).toDateString()===new Date().toDateString()&&km(x.lat,x.lon,z.lat,z.lon)<=PAG_KM);
-   return`<div class="pgaff"><b>📈 Affidabilità della pagella: ${Math.round(ef)} su ${PAG_FULL}</b><div class="bar"><i style="width:${pc}%"></i></div>${z.n<PAG_MIN?`Comincia a pesare dopo ${PAG_MIN} segnalazioni.`:pc<100?`Per ora pesa il ${pc}% di quanto peserà a ${PAG_FULL} segnalazioni.`:'Pesa del tutto sulle previsioni.'}${hardToday?'<br><span class="pgday">⚡ Oggi è un giorno difficile: le tue segnalazioni valgono doppio</span>':''}</div>`})():''}
+   return`${z.seed?`<p class="pgseed">🤝 Pagella di partenza: esperienza di Peppe (${z.seed} segnalazioni)${z.n>z.seed?` + ${z.n-z.seed} tue`:''}. Le tue segnalazioni si aggiungono.</p>`:''}<div class="pgaff"><b>📈 Affidabilità della pagella: ${Math.round(ef)} su ${PAG_FULL}</b><div class="bar"><i style="width:${pc}%"></i></div>${z.n<PAG_MIN?`Comincia a pesare dopo ${PAG_MIN} segnalazioni.`:pc<100?`Per ora pesa il ${pc}% di quanto peserà a ${PAG_FULL} segnalazioni.`:'Pesa del tutto sulle previsioni.'}${hardToday?'<br><span class="pgday">⚡ Oggi è un giorno difficile: le tue segnalazioni valgono doppio</span>':''}</div>`})():''}
   ${st.length?`<p class="note">Più la barra è lunga, più quella fonte ci ha azzeccato qui rispetto a quello che hai visto tu.${z.n<PAG_MIN?` Ancora ${PAG_MIN-z.n} segnalazion${PAG_MIN-z.n===1?'e':'i'} e la pagella comincia a pesare le previsioni.`:''}</p>
    <div class="pgl">${st.map(x=>`<div class="pgr"><b>${esc(x.name)}</b><span class="pgb"><i style="width:${Math.round(x.v*100)}%;background:${x.v>=.7?'#3fa56b':x.v>=.5?'#e0b100':'#f28c28'}"></i></span><em>${Math.round(x.v*100)}%</em>${x.w!=null||x.t!=null?`<small class="pgsub">${x.w!=null?'💨 vento '+Math.round(x.w*100)+'%':''}${x.w!=null&&x.t!=null?' · ':''}${x.t!=null?'🌡️ temperatura '+Math.round(x.t*100)+'%':''}</small>`:''}</div>`).join('')}</div>`
   :(window.MP_WEB&&!window.MP_IOS?`<p class="note">Sul computer le segnalazioni non si fanno (la posizione non è abbastanza precisa). Fai le segnalazioni con <b>👁️</b> sul telefono, poi lì tocca <b>📤 Esporta la pagella</b> e qui <b>📥 Importa</b>: il computer peserà le fonti come il telefono.</p>`:`<p class="note">Qui non ci sono ancora segnalazioni. Quando vedi che tempo fa, tocca <b>👁️</b> in alto: dopo ${PAG_MIN} segnalazioni la pagella comincia a dare più peso alle fonti che ci azzeccano nella tua zona.</p>`)}
   <label class="pchk"><input type="checkbox" id="pgon" ${pagOn?'checked':''}> <span><b>Dai più peso alle fonti più precise qui</b><br><small>la media delle previsioni pesa di più chi ha la pagella migliore (entro ${PAG_KM} km dalle tue segnalazioni)</small></span></label>
   <div class="pgio"><button id="pgexp">📤 Esporta la pagella</button><button id="pgimp">📥 Importa</button></div>
+  ${pag.length?'<button class="alink" id="pgzero">↺ Riparti da zero (cancella la pagella su questo telefono)</button>':''}
   <div id="pgarea" hidden><textarea id="pgtxt" rows="3" placeholder="Incolla qui il codice della pagella (inizia con MPPAG1:)"></textarea><div class="pbtn"><button id="pgok" class="pri">Importa questo codice</button></div></div>`;
  $('pop').hidden=false;document.body.classList.add('noscroll');
  const close=()=>{$('pop').hidden=true;$('pop')._close=null;if(!X&&$('fsheet').hidden)document.body.classList.remove('noscroll')};
  $('pop')._close=close;$('pgx').onclick=close;$('pop').onclick=e=>{if(e.target.id==='pop')close()};
  $('pgon').onchange=()=>{pagOn=$('pgon').checked;store.set('pagOn',pagOn);if(data)applyW(data.sources,data.place.lat,data.place.lon);alertCache=null;render()};
  $('pgexp').onclick=()=>{if(!pag.length){toast('Non hai ancora una pagella da esportare');return}
-  const code='MPPAG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(pag.map(z=>({lat:+z.lat.toFixed(3),lon:+z.lon.toFixed(3),name:z.name||'',n:z.n,s:z.s,...(z.sw?{sw:z.sw}:{}),...(z.st?{st:z.st}:{}),upd:z.upd||0}))))));
+  const code='MPPAG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(pag.map(z=>({lat:+z.lat.toFixed(2),lon:+z.lon.toFixed(2),name:z.name||'',n:z.n,s:z.s,...(z.sw?{sw:z.sw}:{}),...(z.st?{st:z.st}:{}),upd:z.upd||0}))))));
   $('pgarea').hidden=false;$('pgtxt').value=code;$('pgok').hidden=true;$('pgtxt').select();
   try{if(BR&&BR.shareText){BR.shareText('Pagella delle fonti · Meteo Peppe',code);return}}catch(e){}
   if(navigator.share){navigator.share({title:'Pagella delle fonti · Meteo Peppe',text:code}).catch(()=>{});return}
   try{navigator.clipboard.writeText(code).then(()=>toast('📋 Codice copiato: incollalo nell\'altra versione'),()=>{document.execCommand('copy');toast('📋 Codice copiato')})}catch(e){try{document.execCommand('copy');toast('📋 Codice copiato')}catch(e2){}}};
+ if($('pgzero'))$('pgzero').onclick=()=>{const b=$('pgzero');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tocca di nuovo per confermare: la pagella torna vuota';return}
+  pag=[];store.set('pag',pag);if(data)applyW(data.sources,data.place.lat,data.place.lon);alertCache=null;render();openPag();toast('Pagella azzerata: ripartirà dalle tue segnalazioni')};
  $('pgimp').onclick=()=>{$('pgarea').hidden=false;$('pgok').hidden=false;$('pgtxt').value='';$('pgtxt').focus()};
  $('pgok').onclick=()=>{const t=$('pgtxt').value.trim();
   try{if(!t.startsWith('MPPAG1:'))throw 0;const arr=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));if(!Array.isArray(arr))throw 0;let k=0;
