@@ -683,7 +683,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=51;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=52;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -734,7 +734,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V51'; // aggiornato da release.sh a ogni versione
+const APP_VER='V52'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -878,9 +878,13 @@ function fromOpenMeteo(m,j){
  if(!has(h.temperature_2m))throw new Error('nessun dato per questa zona');
  return{name:m.name,by:m.by,index,temp:h.temperature_2m,prec:h.precipitation||[],wind:h.wind_speed_10m||[],gust:h.wind_gusts_10m||[],dir:h.wind_direction_10m||[],cloud:h.cloud_cover||[],hum:h.relative_humidity_2m||[],code:h.weather_code,step:1};
 }
+/* ultime previsioni salvate: all'avvio si mostrano subito, poi si aggiornano */
+function saveFc(d){try{store.set('fc',{place:d.place,dates:d.dates,sources:d.sources,off:d.off,sun:d.sun,at:d.at})}catch(e){try{localStorage.removeItem('mc_fc')}catch(x){}}}
+function cachedFor(p){try{const c=store.get('fc',null);if(!c||!p||key(c.place)!==key(p)||Date.now()-c.at>12*3600e3||c.dates[0]!==ld(new Date()))return null;return c}catch(e){return null}}
 async function load(auto){
- if(!place)return;const p=place;
- if(!auto)$('main').innerHTML='<div class="msg">Scarico le previsioni da '+enabled.length+' fonti…</div>';
+ if(!place)return;const p=place;let soft=false;
+ if(!auto&&!X){const c=cachedFor(p);if(c){data={...c,place:p,cached:1};alertCache=null;evCache=null;dayIdx=0;detail=null;render();soft=true}}
+ if(!auto&&!soft)$('main').innerHTML='<div class="msg">Scarico le previsioni da '+enabled.length+' fonti…</div>';
  const list=MODELS.filter(m=>enabled.includes(m.id));let done=0;const total=list.length;
  const tick=()=>{done++;$('prog').style.width=(100*done/total)+'%'};$('prog').style.width='3%';
  status={};let tz='auto',off=0;
@@ -890,7 +894,9 @@ async function load(auto){
   catch(e){status[m.id]=e.message;return null}finally{tick()}}));
  const sources=applyW(res.filter(Boolean),p.lat,p.lon);
  setTimeout(()=>$('prog').style.width='0',600);
- if(!sources.length){$('main').innerHTML='<div class="msg">Nessuna fonte ha risposto. Controlla la connessione e riprova.</div>';return}
+ if(!sources.length){if(soft&&data&&data.place===p){data.cached=0;render();toast(`Non riesco ad aggiornare: mostro le previsioni delle ${hm(data.at)}`);return}
+  $('main').innerHTML='<div class="msg">Nessuna fonte ha risposto. Controlla la connessione e riprova.</div>';return}
+ if(place!==p)return; // nel frattempo hai scelto un altro posto
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:tz==='auto'?undefined:tz}).format(new Date());
  const dates=[];const d0=new Date(today+'T12:00:00Z');for(let i=0;i<DAYS;i++){dates.push(new Date(d0.getTime()+i*864e5).toISOString().slice(0,10))}
  const sun={};try{const sj=await sunP;const dd=sj&&sj.daily;if(dd)dd.time.forEach((t,i)=>{const r=dd.sunrise[i],st=dd.sunset[i];if(r&&st)sun[t]={rise:r.slice(11,16),set:st.slice(11,16),r:hm2m(r.slice(11,16)),s:hm2m(st.slice(11,16)),dur:dd.daylight_duration?dd.daylight_duration[i]:null}})}catch(e){}
@@ -899,8 +905,8 @@ async function load(auto){
  if(data&&data.dates[0]!==nd.dates[0]){selHour={};detail=null}
  data=nd;alertCache=null;
  loadEns(p).then(e=>{if(e&&data&&data.place===p&&!X){data.ens=e;alertCache=null;if(view==='f')render()}});
- try{store.set('cache',{place:p,at:data.at})}catch(e){}
- if(!auto){dayIdx=0;detail=null}render();
+ try{store.set('cache',{place:p,at:data.at})}catch(e){}saveFc(data);
+ if(!auto&&!soft){dayIdx=0;detail=null}render();
  if(!auto&&view==='f')setTimeout(()=>{try{maybePopup()}catch(e){}
   if(!store.get('swipeTip2',false)){const tip=()=>{store.set('swipeTip2',true);toast('Novità: scorri col dito a sinistra o a destra per cambiare fascia oraria')};
    if($('pop').hidden)setTimeout(tip,900);else $('pop')._after=tip}},600);
@@ -954,7 +960,7 @@ function render(){
  renderChips();renderPlace();
  const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
  try{$('lastupd').textContent=data?'ultimo aggiornamento '+hm(data.at):'—'}catch(e){}
- $('srcCount').textContent=data?`${data.sources.length} fonti · aggiornato ${hm(data.at)}`:'Confronto tra modelli meteorologici';
+ $('srcCount').textContent=data?`${data.sources.length} fonti · aggiornato ${hm(data.at)}${data.cached?' · aggiorno…':''}`:'Confronto tra modelli meteorologici';
  if(view==='s'){$('days').innerHTML='';const y=window.scrollY,k=setKeep;setKeep=null;renderSettings();
   // resta dov'eri: la fascia che stai modificando rimane sotto il dito
   const fix=()=>{const ri=k&&(k.i==='last'?rules.length-1:k.i),el=ri!=null&&document.querySelector(`#p-rules .rule[data-ri="${ri}"]`);
@@ -2290,14 +2296,27 @@ async function reverse(lat,lon){
   return{name:j.locality||j.city||'Posizione attuale',admin:[j.principalSubdivision,j.countryName].filter(Boolean).join(', ')}}
  catch(e){return{name:'Posizione attuale',admin:''}}
 }
+function andPos(){try{if(BR&&BR.lastLocation){const s=String(BR.lastLocation()||'');if(s){const [lat,lon,acc,age]=s.split(',').map(Number);if(isFinite(lat)&&age<2*3600e3)return{lat,lon,acc,age}}}}catch(e){}return null}
+function gpsPos(ms){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+ navigator.geolocation.getCurrentPosition(q=>fin({lat:q.coords.latitude,lon:q.coords.longitude,acc:q.coords.accuracy}),()=>fin(null),{enableHighAccuracy:true,timeout:ms,maximumAge:300000});setTimeout(()=>fin(null),ms+1000)})}
+/* all'avvio: si parte subito dall'ultimo posto; se sei a più di 1 km da lì si passa da soli alla posizione attuale */
+async function startPos(){
+ const start=place;let busy=false;
+ const apply=async q=>{if(!q||busy||place!==start&&!(place&&place.auto))return;
+  if(place&&place.gps&&km(place.lat,place.lon,q.lat,q.lon)<=1)return;
+  busy=true;const lat=+q.lat.toFixed(4),lon=+q.lon.toFixed(4),n=await reverse(lat,lon);busy=false;
+  if(place!==start&&!(place&&place.auto))return;const had=!!place;choose({name:n.name,admin:n.admin,lat,lon,gps:true,auto:1});if(had)toast(start&&start.gps?`📍 Ti sei spostato: ora mostro ${n.name}`:`📍 Ora mostro la tua posizione: ${n.name}`)};
+ await apply(andPos());await apply(await gpsPos(8000));
+}
 function locate(){
  if(!navigator.geolocation){$('main').innerHTML='<div class="msg">Geolocalizzazione non disponibile: cerca una località.</div>';return}
+ const q0=andPos();if(q0&&q0.age<10*60e3){const lat=+q0.lat.toFixed(4),lon=+q0.lon.toFixed(4);reverse(lat,lon).then(n=>choose({name:n.name,admin:n.admin,lat,lon,gps:true}));return} // posizione recente già nota ad Android
  $('gps').textContent='📍 Cerco la posizione…';
  navigator.geolocation.getCurrentPosition(async pos=>{$('gps').textContent='📍 Usa la mia posizione';
   const lat=+pos.coords.latitude.toFixed(4),lon=+pos.coords.longitude.toFixed(4);const n=await reverse(lat,lon);
   choose({name:n.name,admin:n.admin,lat,lon,gps:true})},
   err=>{$('gps').textContent='📍 Usa la mia posizione';$('main').innerHTML=`<div class="msg">Posizione non disponibile (${esc(err.message)}). Attiva il GPS e concedi il permesso, oppure cerca una località.</div>`;
-   const last=store.get('last',null);if(last&&!place)choose(last)},{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+   const last=store.get('last',null);if(last&&!place)choose(last)},{enableHighAccuracy:true,timeout:10000,maximumAge:300000});
 }
 $('gps').onclick=locate;
 $('chips').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(favs[+b.dataset.i])};
@@ -2372,7 +2391,8 @@ pushRules();pushCal();pushFavs();try{BR&&BR.setSilent&&BR.setSilent(!!store.get(
 /* ---------- Avvio ---------- */
 renderChips();
 const df=defFav&&favs.find(f=>key(f)===defFav);
-if(df)choose(df);else locate();
+if(df)choose(df);
+else{const last=store.get('last',null);if(last){choose(last);startPos()}else locate()} // subito l'ultimo posto, poi la posizione attuale
 window.__mc={slotOf,aggregate,compute,setData:d=>{data=d},cat};
 }
 </script>
