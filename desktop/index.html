@@ -695,7 +695,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_PWA=1;window.MP_VER=54;window.MP_VER_URL="../version.json";</script>
+<script>window.MP_WEB=1;window.MP_PWA=1;window.MP_VER=55;window.MP_VER_URL="../version.json";</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -746,7 +746,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V54'; // aggiornato da release.sh a ogni versione
+const APP_VER='V55'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1028,24 +1028,28 @@ const PH_CATS=['Category:Featured_pictures_on_Wikimedia_Commons','Category:Value
 let phCur=null,phLum=null,phFor='',phMsg='';
 const phKey=p=>p?`${(Math.round(p.lat*20)/20).toFixed(2)},${(Math.round(p.lon*20)/20).toFixed(2)}`:'';
 const stripHtml=t=>{const d=document.createElement('div');d.innerHTML=String(t||'');return(d.textContent||'').replace(/\s+/g,' ').trim()};
-async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&c[k].list.length&&Date.now()-c[k].at<30*864e5){phMsg=`📷 ${c[k].list.length} foto premiate qui vicino`;return c[k].list}
- const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query';
- // 1) foto con coordinate entro 10 km che hanno un bollino (vetrina, valore, qualità)
- const hit={};let cont='';
- for(let n=0;n<5;n++){const j=await getJSON(`${API}&generator=geosearch&ggscoord=${(+p.lat).toFixed(5)}%7C${(+p.lon).toFixed(5)}&ggsradius=10000&ggsnamespace=6&ggslimit=500`
-   +`&prop=categories&cllimit=max&clcategories=${PH_CATS.map(encodeURIComponent).join('%7C')}${cont}`);
-  for(const pg of Object.values((j.query&&j.query.pages)||{})){const cats=(pg.categories||[]).map(x=>x.title.replace(/ /g,'_'));if(cats.length)hit[pg.title]=cats.some(x=>x.includes('Featured'))?3:cats.some(x=>x.includes('Valued'))?2:1}
-  if(!j.continue)break;cont=Object.entries(j.continue).map(([a,b])=>`&${a}=${encodeURIComponent(b)}`).join('')}
- // 2) dettagli (miniatura, misure, autore, licenza) a gruppi di 50
- const titles=Object.keys(hit).sort((a,b)=>hit[b]-hit[a]).slice(0,100),list=[];
+/* dettagli delle foto (miniatura, misure, autore, licenza) da Commons, a gruppi di 50; solo orizzontali e grandi */
+async function phInfo(titles,rank){const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query',list=[];
  for(let i=0;i<titles.length;i+=50){const j=await getJSON(`${API}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1600&iiextmetadatafilter=Artist%7CLicenseShortName&titles=${titles.slice(i,i+50).map(encodeURIComponent).join('%7C')}`);
-  for(const pg of Object.values((j.query&&j.query.pages)||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;
-   if(ii.width<1200||ii.width<ii.height*1.2)continue; // solo orizzontali e grandi
+  for(const pg of Object.values((j.query&&j.query.pages)||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;if(ii.width<1200||ii.width<ii.height*1.2)continue;
    const md=ii.extmetadata||{};list.push({u:ii.thumburl,t:pg.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,''),pg:ii.descriptionshorturl||ii.descriptionurl||'',
-    a:stripHtml(md.Artist&&md.Artist.value).slice(0,60),l:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),r:hit[pg.title]||1})}}
- list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));
- phMsg=list.length?`📷 ${list.length} foto premiate qui vicino`:`Nessuna foto premiata orizzontale entro 10 km (${Object.keys(hit).length} con bollino in tutto)`;
- c[k]={at:Date.now(),list:list.slice(0,40)};const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool',c)}catch(e){}return c[k].list}
+    a:stripHtml(md.Artist&&md.Artist.value).slice(0,60),l:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),r:rank(pg.title)})}}
+ return list}
+async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&c[k].list.length&&Date.now()-c[k].at<30*864e5){phMsg=c[k].msg||`📷 ${c[k].list.length} foto qui vicino`;return c[k].list}
+ const lat=(+p.lat).toFixed(5),lon=(+p.lon).toFixed(5);let list=[],msg='';
+ // 1) foto premiate (vetrina, valore, qualità) cercate direttamente nel raggio: prima 10 km, poi 25
+ for(const km of [10,25]){
+  const q=`nearcoord:${km}km,${lat},${lon} incategory:${PH_CATS.map(x=>x.replace('Category:','')).join('|')}`;
+  const j=await getJSON(`https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${encodeURIComponent(q)}&prop=categories&cllimit=max&clcategories=${PH_CATS.map(encodeURIComponent).join('%7C')}`);
+  const hit={};for(const pg of Object.values((j.query&&j.query.pages)||{})){const cats=(pg.categories||[]).map(x=>x.title.replace(/ /g,'_'));hit[pg.title]=cats.some(x=>x.includes('Featured'))?3:cats.some(x=>x.includes('Valued'))?2:1}
+  list=await phInfo(Object.keys(hit),t=>hit[t]||1);if(list.length>=3){msg=`📷 ${list.length} foto premiate entro ${km} km`;break}}
+ // 2) piano B: le foto principali delle voci di Wikipedia dei luoghi vicini
+ if(list.length<3){const j=await getJSON(`https://it.wikipedia.org/w/api.php?format=json&origin=*&action=query&generator=geosearch&ggscoord=${lat}%7C${lon}&ggsradius=10000&ggslimit=50&prop=pageimages&piprop=name&pilimit=50`);
+  const names=[...new Set(Object.values((j.query&&j.query.pages)||{}).map(x=>x.pageimage).filter(Boolean))].map(n=>'File:'+n.replace(/_/g,' '));
+  const more=(await phInfo(names,()=>0)).filter(x=>!list.some(y=>y.u===x.u));if(more.length){list=list.concat(more);msg=`📷 ${list.length} foto dei luoghi famosi vicini${list.some(x=>x.r)?' (anche premiate)':''}`}}
+ if(!list.length)msg='Nessuna foto adatta qui vicino (né premiata né dei luoghi famosi entro 10 km)';
+ list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));phMsg=msg;
+ c[k]={at:Date.now(),list:list.slice(0,40),msg};const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool',c)}catch(e){}return c[k].list}
 function phPick(p,list){const k=phKey(p),sk=store.get('phSkip',{}),skip=new Set(sk[k]||[]);let ok=list.filter(x=>!skip.has(x.u));
  if(!ok.length){sk[k]=[];store.set('phSkip',sk);ok=list}if(!ok.length)return null;
  const seed=[...k].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),order=ok.map((x,i)=>[((i+1)*2654435761^seed)>>>0,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); // ordine mescolato fisso per luogo
