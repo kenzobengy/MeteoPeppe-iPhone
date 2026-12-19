@@ -259,7 +259,7 @@ body[data-sky=night] .pchip,body[data-sky=dusk] .pchip{background:rgba(255,255,2
 .pmain{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:16px;padding:12px;margin-top:12px}.pmain>span{font-size:26px;line-height:1}.pmain b{display:block;font-size:16px}.pmain small{font-size:13px;color:var(--mut)}
 .pit{background:var(--card2);border-left:5px solid var(--l);border-radius:12px;padding:7px 10px;margin-top:6px;font-size:13px}.pit small{display:block;color:var(--mut);font-size:12px}
 .pbtn{display:flex;gap:8px;margin-top:14px}.pbtn button{flex:1;min-height:46px;background:var(--card2);color:var(--pop)}.pbtn .pri{background:var(--pop);color:#fff}
-.pchk{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--mut);margin-top:10px}.pchk input{width:20px;height:20px;accent-color:var(--pop)}
+.pchk{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--mut);margin-top:10px}.pchk input{flex:none;width:24px;height:24px;accent-color:var(--pop)} /* la spunta non deve restringersi accanto a testi lunghi */
 #slotbox .slot{margin-top:8px}
 .mascot{width:44px!important;height:48px!important}.hero h1{font-size:clamp(19px,5.6vw,24px)}
 main{padding-bottom:72px!important}
@@ -460,7 +460,9 @@ body[data-sky=night] .ok{background:#1f4a33;color:#c9f0d6}body[data-sky=night] .
 .sfl{display:flex;flex-direction:column;gap:6px}
 .sfr{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border:0;box-shadow:var(--shadow);border-radius:16px;padding:8px 12px;text-align:left;min-height:52px}
 .sfr .sfn{flex:1;min-width:0;line-height:1.25}.sfr b{display:block;font-size:15px}.sfr small{display:block;font-size:11px;color:var(--mut);font-weight:400}
-.tag{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}.tag.wait{background:#ece8fb;color:#4b3f86}
+.tag{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.sfr .tag{display:inline-block;width:auto;text-align:center}
+.zkey i.al{display:inline-block;width:12px;height:12px;padding:0;border:0} /* legenda: stesso problema della classe «al» */ /* «al» è anche la classe delle righe degli allarmi: qui non deve allargarsi */.tag.wait{background:#ece8fb;color:#4b3f86}
 .sfcta{width:100%;margin-top:10px;background:rgba(255,255,255,.7);border:1px dashed #7b61ff;color:#4b3f86;font-weight:800;box-shadow:none;border-radius:16px;min-height:46px;font-size:14px}
 body[data-sky=night] .sfcta{background:rgba(255,255,255,.08);color:#d9d0ff}
 /* pop-up delle previsioni complete: copre tutto, la scheda Previsioni sotto non cambia */
@@ -693,7 +695,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_PWA=1;window.MP_VER=53;window.MP_VER_URL="../version.json";</script>
+<script>window.MP_WEB=1;window.MP_PWA=1;window.MP_VER=54;window.MP_VER_URL="../version.json";</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -744,7 +746,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V53'; // aggiornato da release.sh a ogni versione
+const APP_VER='V54'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -1023,19 +1025,27 @@ function nowMin(){const d=new Date(Date.now()+((data&&data.off)||0)*1000);return
 function isNight(date,a,b){const z=data&&data.sun&&data.sun[date];if(!z)return b<=6||a>=20;return b*60<=z.r+30||a*60>=z.s-30}
 /* ---- foto del luogo da Wikimedia Commons: solo foto con bollino (vetrina, qualità, valore), una al giorno a rotazione ---- */
 const PH_CATS=['Category:Featured_pictures_on_Wikimedia_Commons','Category:Valued_images','Category:Quality_images'];
-let phCur=null,phLum=null,phFor='';
+let phCur=null,phLum=null,phFor='',phMsg='';
 const phKey=p=>p?`${(Math.round(p.lat*20)/20).toFixed(2)},${(Math.round(p.lon*20)/20).toFixed(2)}`:'';
 const stripHtml=t=>{const d=document.createElement('div');d.innerHTML=String(t||'');return(d.textContent||'').replace(/\s+/g,' ').trim()};
-async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&Date.now()-c[k].at<30*864e5)return c[k].list;
- const u=`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}%7C${p.lon}&ggsradius=10000&ggsnamespace=6&ggslimit=300`
-  +`&prop=imageinfo%7Ccategories&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1600&iiextmetadatafilter=Artist%7CLicenseShortName&cllimit=max&clcategories=${PH_CATS.map(encodeURIComponent).join('%7C')}`;
- const j=await getJSON(u);const pages=Object.values((j.query&&j.query.pages)||{});const list=[];
- for(const pg of pages){const cats=(pg.categories||[]).map(x=>x.title.replace(/ /g,'_'));if(!cats.length)continue;const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;
-  if(ii.width<1200||ii.width<ii.height*1.2)continue; // solo orizzontali e grandi
-  const md=ii.extmetadata||{};list.push({u:ii.thumburl,t:pg.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,''),pg:ii.descriptionshorturl||ii.descriptionurl||'',
-   a:stripHtml(md.Artist&&md.Artist.value).slice(0,60),l:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),r:cats.some(x=>x.includes('Featured'))?3:cats.some(x=>x.includes('Valued'))?2:1})}
- list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));c[k]={at:Date.now(),list:list.slice(0,40)};
- const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool',c)}catch(e){}return c[k].list}
+async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&c[k].list.length&&Date.now()-c[k].at<30*864e5){phMsg=`📷 ${c[k].list.length} foto premiate qui vicino`;return c[k].list}
+ const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query';
+ // 1) foto con coordinate entro 10 km che hanno un bollino (vetrina, valore, qualità)
+ const hit={};let cont='';
+ for(let n=0;n<5;n++){const j=await getJSON(`${API}&generator=geosearch&ggscoord=${(+p.lat).toFixed(5)}%7C${(+p.lon).toFixed(5)}&ggsradius=10000&ggsnamespace=6&ggslimit=500`
+   +`&prop=categories&cllimit=max&clcategories=${PH_CATS.map(encodeURIComponent).join('%7C')}${cont}`);
+  for(const pg of Object.values((j.query&&j.query.pages)||{})){const cats=(pg.categories||[]).map(x=>x.title.replace(/ /g,'_'));if(cats.length)hit[pg.title]=cats.some(x=>x.includes('Featured'))?3:cats.some(x=>x.includes('Valued'))?2:1}
+  if(!j.continue)break;cont=Object.entries(j.continue).map(([a,b])=>`&${a}=${encodeURIComponent(b)}`).join('')}
+ // 2) dettagli (miniatura, misure, autore, licenza) a gruppi di 50
+ const titles=Object.keys(hit).sort((a,b)=>hit[b]-hit[a]).slice(0,100),list=[];
+ for(let i=0;i<titles.length;i+=50){const j=await getJSON(`${API}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1600&iiextmetadatafilter=Artist%7CLicenseShortName&titles=${titles.slice(i,i+50).map(encodeURIComponent).join('%7C')}`);
+  for(const pg of Object.values((j.query&&j.query.pages)||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;
+   if(ii.width<1200||ii.width<ii.height*1.2)continue; // solo orizzontali e grandi
+   const md=ii.extmetadata||{};list.push({u:ii.thumburl,t:pg.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,''),pg:ii.descriptionshorturl||ii.descriptionurl||'',
+    a:stripHtml(md.Artist&&md.Artist.value).slice(0,60),l:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),r:hit[pg.title]||1})}}
+ list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));
+ phMsg=list.length?`📷 ${list.length} foto premiate qui vicino`:`Nessuna foto premiata orizzontale entro 10 km (${Object.keys(hit).length} con bollino in tutto)`;
+ c[k]={at:Date.now(),list:list.slice(0,40)};const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool',c)}catch(e){}return c[k].list}
 function phPick(p,list){const k=phKey(p),sk=store.get('phSkip',{}),skip=new Set(sk[k]||[]);let ok=list.filter(x=>!skip.has(x.u));
  if(!ok.length){sk[k]=[];store.set('phSkip',sk);ok=list}if(!ok.length)return null;
  const seed=[...k].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),order=ok.map((x,i)=>[((i+1)*2654435761^seed)>>>0,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); // ordine mescolato fisso per luogo
@@ -1051,14 +1061,14 @@ function phShow(it,own){const im=new Image();im.crossOrigin='anonymous';
   const d=g.getImageData(0,0,48,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;phLum=L/(d.length/4)}catch(e){}
   $('bgimg').style.backgroundImage=`url("${it.u}")`;phCur=it;phSky();document.body.classList.add('ph');
   const cr=$('pcred');if(own){cr.hidden=true}else{cr.hidden=false;cr.innerHTML=`📷 Foto di sfondo: <a href="${esc(it.pg)}" target="_blank" rel="noopener">${esc(it.t.slice(0,60))}</a>${it.a?' · '+esc(it.a):''}${it.l?' · '+esc(it.l):''} · Wikimedia Commons`}};
- im.onerror=()=>{if(!own){const k=phKey(place),sk=store.get('phSkip',{});sk[k]=[...(sk[k]||[]),it.u];store.set('phSkip',sk)}phOff()};im.src=it.u}
+ im.onerror=()=>{phMsg='⚠️ Non riesco a scaricare la foto da Wikimedia';if(!own){const k=phKey(place),sk=store.get('phSkip',{});sk[k]=[...(sk[k]||[]),it.u];store.set('phSkip',sk)}phOff()};im.src=it.u}
 function phOff(){document.body.classList.remove('ph');$('pcred').hidden=true;phCur=null}
 async function phUpdate(force){try{
  if(!store.get('photoBg',true)||!place){phOff();return}
  const own=store.get('phOwn',null);if(own){if(force||!phCur||phCur.u!==own)phShow({u:own,t:'La tua foto'},true);else phSky();return}
  const list=await phPool(place);const it=phPick(place,list);if(!it){phOff();return}
  if(force||!phCur||phCur.u!==it.u)phShow(it);else phSky();
-}catch(e){phOff()}}
+}catch(e){phMsg='⚠️ Foto non disponibili: '+String(e&&e.message||e).slice(0,80);phOff()}}
 function phNext(){if(!phCur||store.get('phOwn',null))return;const k=phKey(place),sk=store.get('phSkip',{});sk[k]=[...(sk[k]||[]),phCur.u];store.set('phSkip',sk);phUpdate(true);toast('🔄 Foto cambiata')}
 function phOwnPick(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(1600,im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=Math.round(im.naturalHeight*W/im.naturalWidth);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{store.set('phOwn',c.toDataURL('image/jpeg',.82));store.set('photoBg',true);phCur=null;phUpdate(true);toast('🖼️ Ora lo sfondo è la tua foto');if(view==='s')render()}catch(e){toast('Foto troppo grande da salvare')}};im.src=r.result};r.readAsDataURL(f)}
@@ -1356,7 +1366,8 @@ function renderSettings(){
  <div class="panel" id="p-photo"><h3>🖼️ Sfondo con foto del luogo</h3>
   <label class="pchk"><input type="checkbox" id="phon" ${store.get('photoBg',true)?'checked':''}> <span>Foto del posto che stai guardando, nella parte alta dello schermo, velata col colore dell'ora. Ogni giorno una diversa, scelta tra le foto premiate di Wikimedia Commons.</span></label>
   <div class="pgio"><button id="phnext">🔄 Cambia foto</button><button id="phown">🖼️ Usa una mia foto</button></div>
-  ${store.get('phOwn',null)?'<button class="alink" id="phback">↺ Torna alle foto del luogo</button>':''}<input type="file" id="phfin" accept="image/*" hidden></div>
+  ${store.get('phOwn',null)?'<button class="alink" id="phback">↺ Torna alle foto del luogo</button>':''}<input type="file" id="phfin" accept="image/*" hidden>
+  <p class="note" id="phmsg">${esc(phMsg||'')}</p></div>
  <div class="panel" id="p-ver"><h3>🧙 Versione installata</h3><p class="note"><b>${verTxt()}</b></p></div>
  <div class="panel" id="p-info"><h3>ℹ️ Come leggere le previsioni</h3>
   <p class="note"><b>Accordo tra le fonti</b>: combina quante fonti concordano su pioggia sì/no (40%), quanto sono vicine le temperature (35%) e quante prevedono lo stesso tipo di tempo (25%). Sopra 75 le fonti sono d'accordo, sotto 50 c'è incertezza.</p>
@@ -1380,8 +1391,9 @@ function renderSettings(){
  $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();keepRule(null);render()};
  const morn=()=>{try{BR&&BR.setMorning&&BR.setMorning($('morning').checked,$('mornat').value||'07:00')}catch(x){}};
  if($('morning')){$('morning').onchange=()=>{morn();toast($('morning').checked?'☀️ Riepilogo del mattino alle '+($('mornat').value||'07:00'):'Riepilogo del mattino spento')};$('mornat').onchange=()=>{morn();toast('☀️ Riepilogo alle '+($('mornat').value||'07:00'))}}
- $('phon').onchange=()=>{store.set('photoBg',$('phon').checked);phCur=null;phUpdate(true)};
- $('phnext').onclick=()=>{if(store.get('phOwn',null)){toast('Stai usando una tua foto: tocca «Torna alle foto del luogo»');return}if(!phCur){toast('Nessuna foto premiata trovata qui vicino');return}phNext()};
+ const phm=()=>setTimeout(()=>{if($('phmsg'))$('phmsg').textContent=phMsg},2500);
+ $('phon').onchange=()=>{store.set('photoBg',$('phon').checked);phCur=null;phUpdate(true);phm()};
+ $('phnext').onclick=()=>{if(store.get('phOwn',null)){toast('Stai usando una tua foto: tocca «Torna alle foto del luogo»');return}if(!phCur){const c=store.get('phPool',{});delete c[phKey(place)];store.set('phPool',c);phUpdate(true);phm();toast('Cerco le foto…');return}phNext()};
  $('phown').onclick=()=>$('phfin').click();$('phfin').onchange=()=>{const f=$('phfin').files&&$('phfin').files[0];if(f)phOwnPick(f)};
  if($('phback'))$('phback').onclick=()=>{store.set('phOwn',null);phCur=null;phUpdate(true);render()};
  $('silent').onchange=e=>{store.set('silent',e.target.checked);try{BR&&BR.setSilent&&BR.setSilent(e.target.checked)}catch(x){}toast(e.target.checked?'🔕 Notifiche silenziose attive':'🔔 Notifiche con suono')};
