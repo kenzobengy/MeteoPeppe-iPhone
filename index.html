@@ -129,6 +129,14 @@ nav button.on{color:var(--ink);font-weight:700}
 .badge{display:inline-block;background:var(--l);color:#06102a;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;margin-bottom:6px}
 .rule{background:var(--card2);border-radius:12px;padding:10px;margin:8px 0}
 .rule input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;min-height:44px}
+.simp{text-align:center;padding:18px 0 6px}.simic svg{width:120px;height:120px}.simt{font-size:72px;font-weight:900;line-height:1;font-family:var(--disp,inherit)}
+.simc{font-size:18px;color:var(--sky-mut);margin-top:6px}.simm{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:22px}
+.simk{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px;background:var(--card);padding:5px 12px 5px 5px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.12);text-shadow:none}
+.simok{font-weight:700;background:var(--card);padding:8px 14px;border-radius:999px;text-shadow:none}
+.simdet,.simback{display:block;margin:22px auto 10px;padding:12px 26px;border-radius:999px;border:0;background:var(--card);font-weight:800;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--ink)}
+.simback{margin:0 auto 10px;font-size:13px;padding:8px 16px}
+.apkbar{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;display:flex;align-items:center;gap:10px;background:#1f2a3a;color:#fff;padding:10px 12px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:15px}
+.apkbar #apkgo{margin-left:auto;background:#3b82f6;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:800}.apkbar #apkno{background:none;border:0;color:#cbd5e1;font-size:18px}
 .rname{display:flex;gap:6px;align-items:center}.rname input[type=text]{flex:1}
 .dows{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}
 .dows button{min-width:40px;padding:0;font-size:14px}.dows button.on{background:var(--acc);color:#06102a;border:0;font-weight:700}
@@ -362,14 +370,13 @@ body[data-sky=night]{--sky:linear-gradient(175deg,#121a24 0%,#1b2837 60%,#263749
  --card:#1f2b3b;--card2:#283749;--ink:#eef3f8;--mut:#a9b6c6;--line:#34465b;--acc:#5ccfc2;--pop:#4f8ff0;--ev:#5aaed0;--shadow:0 8px 22px rgba(0,0,0,.35)}
 html{background:var(--bg)}
 /* sfondo con foto del luogo: solo nella parte alta, sfocata, velata col colore dell'ora; le previsioni restano su riquadri pieni */
-#bgph{position:fixed;left:0;right:0;top:0;height:46vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s;
- -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}
+#bgph{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
 body.ph #bgph{opacity:1}
-#bgimg{position:absolute;inset:-12px;background-size:cover;background-position:center;filter:blur(2px) saturate(.85)}
-body.phrain #bgimg{filter:blur(2px) saturate(.45) grayscale(.35)}
+#bgimg{position:absolute;inset:-4px;background-size:cover;background-position:center;filter:blur(.6px) saturate(.95)}
+body.phrain #bgimg{filter:blur(.6px) saturate(.5) grayscale(.35)}
 #bgveil{position:absolute;inset:0;background:var(--phv,#cfe0ef);opacity:var(--pha,.6)}
 body.ph header,body.ph main,body.ph #pcred{position:relative;z-index:1}
-body.ph header h1,body.ph header .sub,body.ph header .place{text-shadow:0 1px 3px var(--phsh,rgba(255,255,255,.6))}
+body.ph header h1,body.ph header .sub,body.ph header .place,body.ph .dh,body.ph .zh,body.ph .zsub,body.ph .zkey,body.ph #pcred,body.ph .simp{text-shadow:0 1px 3px var(--phsh,rgba(255,255,255,.7)),0 0 8px var(--phsh,rgba(255,255,255,.5))}
 #pcred{font-size:11px;color:var(--sky-mut);text-align:center;padding:4px 12px 90px}#pcred a{color:inherit}
 @media(prefers-reduced-motion:reduce){#bgph{transition:none}}
 body{background:var(--sky);background-attachment:fixed;min-height:100vh;font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
@@ -700,7 +707,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=55;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=56;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -751,7 +758,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V55'; // aggiornato da release.sh a ogni versione
+const APP_VER='V56'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -916,7 +923,7 @@ async function load(auto){
   catch(e){status[m.id]=e.message;return null}finally{tick()}}));
  const sources=applyW(res.filter(Boolean),p.lat,p.lon);
  setTimeout(()=>$('prog').style.width='0',600);
- if(!sources.length){if(soft&&data&&data.place===p){data.cached=0;render();toast(`Non riesco ad aggiornare: mostro le previsioni delle ${hm(data.at)}`);return}
+ if(!sources.length){if(soft&&data&&data.place===p){data.cached=0;render();toast(`Non riesco ad aggiornare: mostro le previsioni delle ${new Date(data.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`);return}
   $('main').innerHTML='<div class="msg">Nessuna fonte ha risposto. Controlla la connessione e riprova.</div>';return}
  if(place!==p)return; // nel frattempo hai scelto un altro posto
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:tz==='auto'?undefined:tz}).format(new Date());
@@ -974,6 +981,20 @@ $('place').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.here){if(place&&place.gps&&view==='f')return;locate();return}
  if(b.dataset.fav!=null){const f=favs[+b.dataset.fav];if(place&&key(place)===key(f)&&!place.gps){if(view!=='f')setView('f');return}choose(f);return}
  if(b.dataset.add||b.dataset.cur)openSearch();});
+/* ---- modalità semplice: tempo e temperatura di adesso + allarmi delle prossime 3 ore; «Dettagli» apre tutto ---- */
+let simpleOpen=false;
+function soonMarks(){const now=Date.now(),lim=now+3*3600e3,out=[],at=(d,h)=>{const x=new Date(d+'T00:00:00');x.setHours(h);return +x};
+ const tm=t=>t<=now?'ora':new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+ try{for(const x of alerts().list){if(x.l<2)continue;const b=at(x.date,x.f),e=at(x.date,x.t);if(b<lim&&e>now)out.push({l:x.l,ic:x.ic||'⚠️',b,t:tm(b),n:x.rule})}}catch(e){}
+ try{for(const x of events()){if(x.l<2)continue;const b=x.begin-30*60e3,e=Math.max(x.end||0,x.begin+60e3)+30*60e3;if(b<lim&&e>now)out.push({l:x.l,ic:evIcon(x.title),b:x.begin,t:tm(x.begin),n:x.title})}}catch(e){}
+ if(!out.length){try{for(let k=0;k<3;k++){const d=new Date(now+k*3600e3),{agg}=aggRange(ld(d),d.getHours(),d.getHours()+1);if(agg&&agg.pRain>=.5){out.push({l:1,ic:agg.cond&&/tempor/i.test(agg.cond)?'⛈️':'☔',b:+d,t:k?hh2(d.getHours())+':00':'ora',n:'pioggia'});break}}}catch(e){}}
+ return out.sort((a,b)=>b.l-a.l||a.b-b.b).slice(0,3)}
+function simpleView(){const d=new Date(),ds=ld(d),h=d.getHours();let a=null;try{a=aggRange(ds,h,h+1).agg}catch(e){}
+ if(!a)return'<div class="msg">Nessun dato per adesso.</div><button class="simdet" id="simdet">Dettagli ▾</button>';
+ const m=soonMarks();
+ return`<div class="simp"><div class="simic">${icon(a.cond,isNight(ds,h,h+1))}</div><div class="simt">${f0(a.tmed)}°</div><div class="simc">${esc(a.cond||'')}</div>
+  <div class="simm">${m.length?m.map(x=>`<span class="simk" style="--rc:${LVL[x.l]}" title="${esc(x.n)}"><b class="ring">${x.ic}</b>${esc(x.t)}</span>`).join(''):'<span class="simok">✅ Tranquillo nelle prossime 3 ore</span>'}</div></div>
+  <button class="simdet" id="simdet">Dettagli ▾</button>`}
 function render(){
  if(X){if(X.on)xRender();return}
  try{document.body.dataset.sky=skyNow()}catch(e){}
@@ -995,12 +1016,14 @@ function render(){
  if(view==='z'){$('days').innerHTML='';renderZones();return}
  if(view==='a'){$('days').innerHTML='';renderAlarms();return}
  if(!data){return}
+ if(store.get('simple',false)&&!simpleOpen){$('days').innerHTML='';$('main').innerHTML=simpleView();
+  $('simdet').onclick=()=>{simpleOpen=true;render();window.scrollTo(0,0)};return}
  const rows=compute();
  $('days').innerHTML='';
  if(!rows.length){$('main').innerHTML='<div class="msg">Nessun dato.</div>';return}
  // ---- un solo giorno per volta, tutto in uno schermo
  const i=Math.min(detail==null?0:detail,rows.length-1),r=rows[i];
- $('main').innerHTML=dayStrip(i)+`<div class="dh"><h2>${fullDay(i)}</h2>${sunInline(i)}</div>`+warnChips(i)+(rel(i)===0?obsBox():'')+daySelector(r.slots,i)+amRow();radarSlot();
+ $('main').innerHTML=(store.get('simple',false)?'<button class="simback" id="simback">▴ Torna alla vista semplice</button>':'')+dayStrip(i)+`<div class="dh"><h2>${fullDay(i)}</h2>${sunInline(i)}</div>`+warnChips(i)+(rel(i)===0?obsBox():'')+daySelector(r.slots,i)+amRow();radarSlot();if($('simback'))$('simback').onclick=()=>{simpleOpen=false;render();window.scrollTo(0,0)};
 }
 /* striscia dei 10 giorni: nome, icona, massima/minima, pallino del rischio; il giorno aperto è evidenziato */
 function dayStrip(sel){
@@ -1030,17 +1053,17 @@ function nowMin(){const d=new Date(Date.now()+((data&&data.off)||0)*1000);return
 function isNight(date,a,b){const z=data&&data.sun&&data.sun[date];if(!z)return b<=6||a>=20;return b*60<=z.r+30||a*60>=z.s-30}
 /* ---- foto del luogo da Wikimedia Commons: solo foto con bollino (vetrina, qualità, valore), una al giorno a rotazione ---- */
 const PH_CATS=['Category:Featured_pictures_on_Wikimedia_Commons','Category:Valued_images','Category:Quality_images'];
-let phCur=null,phLum=null,phFor='',phMsg='';
+let phCur=null,phLum=null,phFor='',phMsg='';const phTall=()=>innerHeight>innerWidth*1.1; // telefono in verticale: si preferiscono foto verticali
 const phKey=p=>p?`${(Math.round(p.lat*20)/20).toFixed(2)},${(Math.round(p.lon*20)/20).toFixed(2)}`:'';
 const stripHtml=t=>{const d=document.createElement('div');d.innerHTML=String(t||'');return(d.textContent||'').replace(/\s+/g,' ').trim()};
 /* dettagli delle foto (miniatura, misure, autore, licenza) da Commons, a gruppi di 50; solo orizzontali e grandi */
 async function phInfo(titles,rank){const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query',list=[];
- for(let i=0;i<titles.length;i+=50){const j=await getJSON(`${API}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1600&iiextmetadatafilter=Artist%7CLicenseShortName&titles=${titles.slice(i,i+50).map(encodeURIComponent).join('%7C')}`);
-  for(const pg of Object.values((j.query&&j.query.pages)||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;if(ii.width<1200||ii.width<ii.height*1.2)continue;
-   const md=ii.extmetadata||{};list.push({u:ii.thumburl,t:pg.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,''),pg:ii.descriptionshorturl||ii.descriptionurl||'',
+ for(let i=0;i<titles.length;i+=50){const j=await getJSON(`${API}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1400&iiextmetadatafilter=Artist%7CLicenseShortName&titles=${titles.slice(i,i+50).map(encodeURIComponent).join('%7C')}`);
+  for(const pg of Object.values((j.query&&j.query.pages)||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)continue;const tall=ii.height>=ii.width*1.1;if(Math.max(ii.width,ii.height)<1200||(!tall&&ii.width<ii.height*1.2))continue;
+   const md=ii.extmetadata||{};list.push({tall,u:ii.thumburl,t:pg.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,''),pg:ii.descriptionshorturl||ii.descriptionurl||'',
     a:stripHtml(md.Artist&&md.Artist.value).slice(0,60),l:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),r:rank(pg.title)})}}
  return list}
-async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&c[k].list.length&&Date.now()-c[k].at<30*864e5){phMsg=c[k].msg||`📷 ${c[k].list.length} foto qui vicino`;return c[k].list}
+async function phPool(p){const k=phKey(p),c=store.get('phPool2',{});if(c[k]&&c[k].list.length&&Date.now()-c[k].at<30*864e5){phMsg=c[k].msg||`📷 ${c[k].list.length} foto qui vicino`;return c[k].list}
  const lat=(+p.lat).toFixed(5),lon=(+p.lon).toFixed(5);let list=[],msg='';
  // 1) foto premiate (vetrina, valore, qualità) cercate direttamente nel raggio: prima 10 km, poi 25
  for(const km of [10,25]){
@@ -1053,20 +1076,20 @@ async function phPool(p){const k=phKey(p),c=store.get('phPool',{});if(c[k]&&c[k]
   const names=[...new Set(Object.values((j.query&&j.query.pages)||{}).map(x=>x.pageimage).filter(Boolean))].map(n=>'File:'+n.replace(/_/g,' '));
   const more=(await phInfo(names,()=>0)).filter(x=>!list.some(y=>y.u===x.u));if(more.length){list=list.concat(more);msg=`📷 ${list.length} foto dei luoghi famosi vicini${list.some(x=>x.r)?' (anche premiate)':''}`}}
  if(!list.length)msg='Nessuna foto adatta qui vicino (né premiata né dei luoghi famosi entro 10 km)';
- list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));phMsg=msg;
- c[k]={at:Date.now(),list:list.slice(0,40),msg};const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool',c)}catch(e){}return c[k].list}
-function phPick(p,list){const k=phKey(p),sk=store.get('phSkip',{}),skip=new Set(sk[k]||[]);let ok=list.filter(x=>!skip.has(x.u));
+ list.sort((a,b)=>b.r-a.r||a.u.localeCompare(b.u));phMsg=msg+(list.some(x=>x.tall)?` · ${list.filter(x=>x.tall).length} verticali`:'');
+ c[k]={at:Date.now(),list:list.slice(0,40),msg};const ks=Object.keys(c);if(ks.length>12)delete c[ks[0]];try{store.set('phPool2',c)}catch(e){}return c[k].list}
+function phPick(p,list){const k=phKey(p),sk=store.get('phSkip',{}),skip=new Set(sk[k]||[]);const fit=list.filter(x=>!!x.tall===phTall());if(fit.length>=2)list=fit;let ok=list.filter(x=>!skip.has(x.u));
  if(!ok.length){sk[k]=[];store.set('phSkip',sk);ok=list}if(!ok.length)return null;
  const seed=[...k].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),order=ok.map((x,i)=>[((i+1)*2654435761^seed)>>>0,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); // ordine mescolato fisso per luogo
  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return order[day%order.length]}
 function phSky(){ // velo col colore dell'ora; il contrasto si regola sulla luminosità della foto
  const sky=document.body.dataset.sky||'day',dark=sky==='dusk'||sky==='night';
  const V={day:['#d4e4f2',.86],dawn:['#ece3d4',.85],dusk:['#4a4250',.22],night:['#101823',.08]}[sky]||['#d4e4f2',.86];
- let a=dark?.55:.45;if(phLum!=null){a=dark?Math.max(.5,(phLum-.28)/Math.max(.05,phLum-V[1])):Math.max(.4,(.6-phLum)/Math.max(.05,V[1]-phLum))}else a=dark?.68:.62;
+ let a=dark?.4:.3;if(phLum!=null){a=dark?Math.max(.35,(phLum-.3)/Math.max(.05,phLum-V[1])):Math.max(.25,(.55-phLum)/Math.max(.05,V[1]-phLum))}else a=dark?.55:.5; // velo più leggero: la foto si deve riconoscere
  const st=document.body.style;st.setProperty('--phv',V[0]);st.setProperty('--pha',Math.min(.92,a).toFixed(2));st.setProperty('--phsh',dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.65)');
  try{const a2=data&&aggRange(ld(new Date()),new Date().getHours(),new Date().getHours()+2).agg;document.body.classList.toggle('phrain',!!(a2&&a2.pRain>=.5))}catch(e){}}
 function phShow(it,own){const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>{phLum=null;try{const c=document.createElement('canvas');c.width=48;c.height=24;const g=c.getContext('2d');g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.5,0,0,48,24); // metà alta: dove ci sono le scritte
+ im.onload=()=>{phLum=null;try{const c=document.createElement('canvas');c.width=48;c.height=24;const g=c.getContext('2d');g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,0,0,48,24); // tutta la foto: è dietro tutto lo schermo
   const d=g.getImageData(0,0,48,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;phLum=L/(d.length/4)}catch(e){}
   $('bgimg').style.backgroundImage=`url("${it.u}")`;phCur=it;phSky();document.body.classList.add('ph');
   const cr=$('pcred');if(own){cr.hidden=true}else{cr.hidden=false;cr.innerHTML=`📷 Foto di sfondo: <a href="${esc(it.pg)}" target="_blank" rel="noopener">${esc(it.t.slice(0,60))}</a>${it.a?' · '+esc(it.a):''}${it.l?' · '+esc(it.l):''} · Wikimedia Commons`}};
@@ -1372,6 +1395,8 @@ function renderSettings(){
  <div class="panel"><h3>Luogo predefinito all'avvio</h3>
   <div class="field"><select id="def"><option value="">Posizione GPS attuale</option>${favs.map(f=>`<option value="${esc(key(f))}"${key(f)===defFav?' selected':''}>${esc(f.name)}</option>`).join('')}</select></div>
   ${favs.length?favs.map((f,i)=>`<div class="src"><div>${esc(f.name)}<small>${esc(f.admin)}</small></div><button data-del="${i}">Rimuovi</button></div>`).join(''):'<p class="note">Nessun preferito salvato.</p>'}</div>
+ <div class="panel" id="p-simple"><h3>📱 Vista</h3>
+  <label class="pchk"><input type="checkbox" id="simon" ${store.get('simple',false)?'checked':''}> <span><b>Modalità semplice</b><br><small>nelle Previsioni solo il tempo e la temperatura di adesso, con gli allarmi delle prossime 3 ore; «Dettagli» apre tutto il resto</small></span></label></div>
  <div class="panel" id="p-photo"><h3>🖼️ Sfondo con foto del luogo</h3>
   <label class="pchk"><input type="checkbox" id="phon" ${store.get('photoBg',true)?'checked':''}> <span>Foto del posto che stai guardando, nella parte alta dello schermo, velata col colore dell'ora. Ogni giorno una diversa, scelta tra le foto premiate di Wikimedia Commons.</span></label>
   <div class="pgio"><button id="phnext">🔄 Cambia foto</button><button id="phown">🖼️ Usa una mia foto</button></div>
@@ -1400,9 +1425,10 @@ function renderSettings(){
  $('rdef').onclick=()=>{rules=JSON.parse(JSON.stringify(DEF_RULES));ch();keepRule(null);render()};
  const morn=()=>{try{BR&&BR.setMorning&&BR.setMorning($('morning').checked,$('mornat').value||'07:00')}catch(x){}};
  if($('morning')){$('morning').onchange=()=>{morn();toast($('morning').checked?'☀️ Riepilogo del mattino alle '+($('mornat').value||'07:00'):'Riepilogo del mattino spento')};$('mornat').onchange=()=>{morn();toast('☀️ Riepilogo alle '+($('mornat').value||'07:00'))}}
+ $('simon').onchange=()=>{store.set('simple',$('simon').checked);simpleOpen=false;toast($('simon').checked?'📱 Modalità semplice attiva':'Vista completa')};
  const phm=()=>setTimeout(()=>{if($('phmsg'))$('phmsg').textContent=phMsg},2500);
  $('phon').onchange=()=>{store.set('photoBg',$('phon').checked);phCur=null;phUpdate(true);phm()};
- $('phnext').onclick=()=>{if(store.get('phOwn',null)){toast('Stai usando una tua foto: tocca «Torna alle foto del luogo»');return}if(!phCur){const c=store.get('phPool',{});delete c[phKey(place)];store.set('phPool',c);phUpdate(true);phm();toast('Cerco le foto…');return}phNext()};
+ $('phnext').onclick=()=>{if(store.get('phOwn',null)){toast('Stai usando una tua foto: tocca «Torna alle foto del luogo»');return}if(!phCur){const c=store.get('phPool2',{});delete c[phKey(place)];store.set('phPool2',c);phUpdate(true);phm();toast('Cerco le foto…');return}phNext()};
  $('phown').onclick=()=>$('phfin').click();$('phfin').onchange=()=>{const f=$('phfin').files&&$('phfin').files[0];if(f)phOwnPick(f)};
  if($('phback'))$('phback').onclick=()=>{store.set('phOwn',null);phCur=null;phUpdate(true);render()};
  $('silent').onchange=e=>{store.set('silent',e.target.checked);try{BR&&BR.setSilent&&BR.setSilent(e.target.checked)}catch(x){}toast(e.target.checked?'🔕 Notifiche silenziose attive':'🔔 Notifiche con suono')};
@@ -2509,6 +2535,16 @@ pushRules();pushCal();pushFavs();try{BR&&BR.setSilent&&BR.setSilent(!!store.get(
 /* ---------- Avvio ---------- */
 renderChips();
 const df=defFav&&favs.find(f=>key(f)===defFav);
+if(store.get('simpleAsked',null)==null){store.set('simpleAsked',1);if(!store.get('cache',null))store.set('simple',true)} // chi installa da zero parte dalla vista semplice
+/* aggiornamento dall'app (Android): l'APK nuovo è pubblicato accanto alla pagina iPhone */
+async function apkCheck(){try{if(!window.MeteoApp||!BR.updateApk)return;const cur=parseInt(String(APP_VER).replace(/\D/g,''))||0;
+ const j=await getJSON('https://kenzobengy.github.io/MeteoPeppe-iPhone/apk/apk.json?t='+Date.now(),{cache:'no-store'});
+ if(!j||!(j.vc>cur)||store.get('apkSkip',0)===j.vc)return;
+ const bar=document.createElement('div');bar.className='apkbar';bar.innerHTML=`🆕 È disponibile la <b>V${j.vc}</b><button id="apkgo">Aggiorna</button><button id="apkno" aria-label="Più tardi">✕</button>`;document.body.appendChild(bar);
+ $('apkgo').onclick=()=>{BR.updateApk(j.url);bar.remove();toast('Scarico la V'+j.vc+'… poi Android ti chiede di installarla')};
+ $('apkno').onclick=()=>{store.set('apkSkip',j.vc);bar.remove()};
+}catch(e){}}
+setTimeout(apkCheck,4000);
 setTimeout(()=>{pagRestoreCheck();if(Date.now()-store.get('pagBkAt',0)>7*864e5)pagBackup(true)},2500); // copia settimanale della pagella
 if(df)choose(df);
 else{const last=store.get('last',null);if(last){choose(last);startPos()}else locate()} // subito l'ultimo posto, poi la posizione attuale
