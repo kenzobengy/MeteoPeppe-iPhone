@@ -707,7 +707,7 @@ body[data-sky=night] .rl1 .rfc{color:#e3dcff;background:rgba(123,97,255,.3)}
   <button id="tabA"><span class="ic" aria-hidden="true">🔔</span><span class="lb">Allarmi</span><span id="bdg" class="bdg" hidden></span></button>
   <button id="tabZ"><span class="ic" aria-hidden="true"><svg class="pepico" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6 -2) scale(.62)"><circle cx="42" cy="71" r="11" fill="#eef3f8"/><circle cx="57" cy="63" r="15" fill="#eef3f8"/><circle cx="70" cy="71" r="10" fill="#eef3f8"/><rect x="42" y="68" width="28" height="14" fill="#eef3f8"/><path d="M44.5 65.2h10.5a1 1 0 0 1 1 1.1c-.3 3.4-2 5.2-5 5.2-3.3 0-5.6-2-6.5-5.2a.9.9 0 0 1 0-1.1zM57 65.2h10.5a.9.9 0 0 1 0 1.1c-.9 3.2-3.2 5.2-6.5 5.2-3 0-4.7-1.8-5-5.2a1 1 0 0 1 1-1.1z" fill="#1c2a3c"/><path d="M52.5 74 Q56 77.5 59.5 74" stroke="#1c2a3c" stroke-width="1.8" fill="none"/><path d="M43 51 C49 41 53 32 55 24 C56 19 60 16 64 17 C67 18 68 20 70 19 C66 22 64 26 65 32 C66 39 68 45 71 51z" fill="#7b61ff"/><path d="M36 53 C36 49 78 49 78 53 C78 56 36 56 36 53z" fill="#5a3fe0"/></g><path d="M38 14c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 11 6.5 11s6.5-6.3 6.5-11c0-3.5-2.9-6.3-6.5-6.3z" fill="#e5484d"/><circle cx="38" cy="20.3" r="2.4" fill="#fff"/></svg></span><span class="lb">I miei luoghi</span></button>
 </nav>
-<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=56;</script>
+<script>window.MP_WEB=1;window.MP_IOS=1;window.MP_VER=57;</script>
 <script>
 /* Errori dell'interfaccia: mostrati sullo schermo e salvati, invece di bloccare l'app in silenzio */
 var fatalSeen={};
@@ -758,7 +758,7 @@ let enabled=store.get('enabled',MODELS.map(m=>m.id));
 if(store.get('modelsVer',1)<2){enabled=enabled.map(x=>x==='ecmwf_ifs025'?'ecmwf_ifs':x);if(!enabled.includes('meteoswiss_icon_ch2'))enabled.push('meteoswiss_icon_ch2');
  enabled=enabled.filter(x=>MODELS.some(m=>m.id===x));store.set('enabled',enabled);store.set('modelsVer',2);try{localStorage.removeItem('mc_windyKey');localStorage.removeItem('mc_windyModel')}catch(e){}}
 let slotMode=store.get('slotMode',8);
-const APP_VER='V56'; // aggiornato da release.sh a ogni versione
+const APP_VER='V57'; // aggiornato da release.sh a ogni versione
 const BR=window.MeteoApp||null; // ponte verso il widget Android
 const DEF_RULES=[{n:'Andata al lavoro',d:[1,2,3,4,5],f:7,t:9},{n:'Rientro dal lavoro',d:[1,2,3,4,5],f:17,t:19},
  {n:'I miei sport',d:[1,2,3,4,5],f:18,t:22},{n:"Sabato all'aperto",d:[6],f:8,t:22}];
@@ -993,7 +993,7 @@ function simpleView(){const d=new Date(),ds=ld(d),h=d.getHours();let a=null;try{
  if(!a)return'<div class="msg">Nessun dato per adesso.</div><button class="simdet" id="simdet">Dettagli ▾</button>';
  const m=soonMarks();
  return`<div class="simp"><div class="simic">${icon(a.cond,isNight(ds,h,h+1))}</div><div class="simt">${f0(a.tmed)}°</div><div class="simc">${esc(a.cond||'')}</div>
-  <div class="simm">${m.length?m.map(x=>`<span class="simk" style="--rc:${LVL[x.l]}" title="${esc(x.n)}"><b class="ring">${x.ic}</b>${esc(x.t)}</span>`).join(''):'<span class="simok">✅ Tranquillo nelle prossime 3 ore</span>'}</div></div>
+  <div class="simm">${m.length?m.map(x=>`<span class="simk" style="--rc:${LVL[x.l]}" title="${esc(x.n)}"><b class="ring">${x.ic}</b>${esc(x.t)}</span>`).join(''):'<span class="simok">✅ Tranquillo nelle prossime 3 ore</span>'}</div></div>${baroBox()}
   <button class="simdet" id="simdet">Dettagli ▾</button>`}
 function render(){
  if(X){if(X.on)xRender();return}
@@ -1023,7 +1023,7 @@ function render(){
  if(!rows.length){$('main').innerHTML='<div class="msg">Nessun dato.</div>';return}
  // ---- un solo giorno per volta, tutto in uno schermo
  const i=Math.min(detail==null?0:detail,rows.length-1),r=rows[i];
- $('main').innerHTML=(store.get('simple',false)?'<button class="simback" id="simback">▴ Torna alla vista semplice</button>':'')+dayStrip(i)+`<div class="dh"><h2>${fullDay(i)}</h2>${sunInline(i)}</div>`+warnChips(i)+(rel(i)===0?obsBox():'')+daySelector(r.slots,i)+amRow();radarSlot();if($('simback'))$('simback').onclick=()=>{simpleOpen=false;render();window.scrollTo(0,0)};
+ $('main').innerHTML=(store.get('simple',false)?'<button class="simback" id="simback">▴ Torna alla vista semplice</button>':'')+dayStrip(i)+`<div class="dh"><h2>${fullDay(i)}</h2>${sunInline(i)}</div>`+warnChips(i)+(rel(i)===0?obsBox()+baroBox():'')+daySelector(r.slots,i)+amRow();radarSlot();if($('simback'))$('simback').onclick=()=>{simpleOpen=false;render();window.scrollTo(0,0)};
 }
 /* striscia dei 10 giorni: nome, icona, massima/minima, pallino del rischio; il giorno aperto è evidenziato */
 function dayStrip(sel){
@@ -1733,7 +1733,7 @@ $('main').addEventListener('click',e=>{
 
 /* ---------- Previsioni complete in un pop-up: la scheda Previsioni resta sul suo luogo ---------- */
 let X=null;
-const HVARS='temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,relative_humidity_2m';
+const HVARS='temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,relative_humidity_2m,pressure_msl';
 const ctxCache={};
 function parseSun(sj){const sun={},dd=sj&&sj.daily;if(dd)dd.time.forEach((t,i)=>{const r=dd.sunrise[i],st=dd.sunset[i];if(r&&st)sun[t]={rise:r.slice(11,16),set:st.slice(11,16),r:hm2m(r.slice(11,16)),s:hm2m(st.slice(11,16)),dur:dd.daylight_duration?dd.daylight_duration[i]:null}});return sun}
 /* previsioni di un luogo qualsiasi per i prossimi «days» giorni (fino a 16), tutte le fonti attive */
@@ -2090,12 +2090,15 @@ function obsScore(o,src,date,h){
 }
 function pagZone(lat,lon){let best=null,bd=1e9;for(const z of pag){const d=km(lat,lon,z.lat,z.lon);if(d<bd){bd=d;best=z}}return bd<=PAG_KM?best:null}
 function pagStats(z){if(!z)return[];const sub=(o,k)=>{const e=o&&o[k];return e&&e[1]?e[0]/e[1]:null};
- return Object.entries(z.s).map(([name,[sum,n]])=>({name,v:sum/n,n,w:sub(z.sw,name),t:sub(z.st,name),u:sub(z.su,name)})).sort((a,b)=>b.v-a.v)}
+ return Object.entries(z.s).map(([name,[sum,n]])=>({name,v:sum/n,n,w:sub(z.sw,name),t:sub(z.st,name),u:sub(z.su,name),p:sub(z.sp,name)})).sort((a,b)=>b.v-a.v)}
 /* voto sul vento (livello visto vs previsto) e sulla temperatura (6° di errore = 0) */
 function obsWindScore(rec,src,date,h){if(rec.w==null)return null;const i=src.index[date+'T'+hh2(h)];if(i==null||src.wind[i]==null)return null;
  const g=src.gust&&src.gust[i]!=null?src.gust[i]*0.6:0;return 1-Math.abs(wLv(Math.max(src.wind[i],g))-rec.w)/3}
 function obsHumScore(rec,src,date,h){if(rec.u==null)return null;const i=src.index[date+'T'+hh2(h)];if(i==null||!src.hum||src.hum[i]==null)return null;
  return Math.max(0,1-Math.abs(src.hum[i]-rec.u)/25)} // 25 punti di umidità di errore = 0
+function obsPresScore(rec,src,c){if(rec.p==null||!src.pres)return null;const prev=oss.find(x=>x!==rec&&x.p!=null&&rec.at-x.at>=1.5*3600e3&&rec.at-x.at<=6*3600e3&&km(rec.lat,rec.lon,x.lat,x.lon)<=5);if(!prev)return null;
+ const at=t=>{const lt=new Date(t+c.off*1000);return src.index[lt.toISOString().slice(0,10)+'T'+hh2(lt.getUTCHours())]};const i1=at(rec.at),i0=at(prev.at);
+ if(i1==null||i0==null||src.pres[i1]==null||src.pres[i0]==null)return null;return Math.max(0,1-Math.abs((rec.p-prev.p)-(src.pres[i1]-src.pres[i0]))/4)} // 4 hPa di differenza nella variazione = 0
 function obsTempScore(rec,src,date,h){if(rec.t==null)return null;const i=src.index[date+'T'+hh2(h)];if(i==null||src.temp[i]==null)return null;
  return Math.max(0,1-Math.abs(src.temp[i]-rec.t)/6)}
 /* pesi delle fonti per un luogo (1 = normale): da 0,5 per chi sbaglia spesso a 1,5 per chi ci azzecca */
@@ -2128,7 +2131,8 @@ function openObs(){
  // accanto ai campi della stazione: il valore previsto adesso dalle fonti (mediana)
  try{if(data){const now=new Date(),ds=ld(now),h=now.getHours(),vals=k=>data.sources.map(x=>{const i=x.index[ds+'T'+hh2(h)];return i!=null&&x[k]&&x[k][i]!=null?x[k][i]:null}).filter(v=>v!=null);
   const t=vals('temp'),u=vals('hum'),pr=presAt(ds,h);if(t.length)$('obtf').textContent='previsto '+f1(med(t))+'°';if(u.length)$('obhf').textContent='previsto '+f0(med(u))+'%';if(pr)$('obpf').textContent='previsto '+f0(pr.p);}}catch(e){}
- const upd=()=>{$('obsend').disabled=!(obsSel&&obsPos&&obsPos.acc<=1000)};
+ const upd=()=>{const po=!obsSel&&/\d{3,4}/.test(($('obpres')&&$('obpres').value)||'');$('obsend').disabled=!((obsSel||po)&&obsPos&&obsPos.acc<=1000);$('obsend').textContent=po?'🧭 Invia solo la pressione':'Invia la segnalazione'};
+ setTimeout(()=>{if($('obpres'))$('obpres').oninput=upd},0);
  if(!navigator.geolocation){$('obgps').innerHTML='⚠ <b>Per segnalare serve la posizione GPS</b>, che qui non è disponibile.';return}
  const t0=Date.now();
  obsWatch=navigator.geolocation.watchPosition(pos=>{const a=Math.round(pos.coords.accuracy||9999);
@@ -2150,7 +2154,7 @@ function openObs(){
    stop();close();sendObs(pos,sel,ex,obsW,st.t,st.u,st.p)}};
 }
 async function sendObs(pos,sel,ex,w,t,u,pr){
- const o=OBS.find(x=>x.k===sel),now=new Date(),rec={at:Date.now(),lat:pos.lat,lon:pos.lon,acc:pos.acc,name:pos.name||'',c:sel,x:ex,w:w??null,t:t??null,u:u??null,p:pr??null};
+ const o=OBS.find(x=>x.k===sel)||{e:'🧭',n:'Pressione',r:0},now=new Date(),rec={at:Date.now(),lat:pos.lat,lon:pos.lon,acc:pos.acc,name:pos.name||'',c:sel,x:ex,w:w??null,t:t??null,u:u??null,p:pr??null};
  oss.unshift(rec);oss=oss.filter(x=>Date.now()-x.at<30*864e5).slice(0,300);store.set('oss',oss);alertCache=null;
  toast(`👁️ Segnalazione inviata: ${o.e} ${o.n}`);render();
  // confronto con quello che diceva ogni fonte in quel punto e in quell'ora
@@ -2160,9 +2164,10 @@ async function sendObs(pos,sel,ex,w,t,u,pr){
   // giorno difficile: le fonti non erano d'accordo sulla pioggia, oppure il tempo visto era lontano dalla loro media
   const preds=c.sources.map(src=>{const i=src.index[date+'T'+hh2(h)];return i==null?null:(src.prec[i]??0)}).filter(v=>v!=null);
   const wet=preds.length?preds.filter(v=>v>=0.2).length/preds.length:0,avg=preds.length?preds.reduce((t,v)=>t+v,0)/preds.length:0;
-  const pl=avg<0.2?0:avg<1?1:avg<4?2:3,hard=(wet>=.25&&wet<=.75)||Math.abs(pl-o.r)>=2,wt=hard?2:1;rec.hard=hard;store.set('oss',oss);
-  let got=0;for(const src of c.sources){const s0=obsScore(o,src,date,h);if(s0==null)continue;
-   const sw=obsWindScore(rec,src,date,h),stt=obsTempScore(rec,src,date,h),shu=obsHumScore(rec,src,date,h),parts=[s0,sw,stt,shu].filter(v=>v!=null),sc=parts.reduce((a,b)=>a+b,0)/parts.length; // voto complessivo
+  const pl=avg<0.2?0:avg<1?1:avg<4?2:3,hard=!!sel&&((wet>=.25&&wet<=.75)||Math.abs(pl-o.r)>=2),wt=hard?2:1;rec.hard=hard;store.set('oss',oss);
+  let got=0;for(const src of c.sources){const s0=sel?obsScore(o,src,date,h):null;if(sel&&s0==null)continue;
+   const sw=obsWindScore(rec,src,date,h),stt=obsTempScore(rec,src,date,h),shu=obsHumScore(rec,src,date,h),spr=obsPresScore(rec,src,c),parts=[s0,sw,stt,shu,spr].filter(v=>v!=null);if(!parts.length)continue;const sc=parts.reduce((a,b)=>a+b,0)/parts.length; // voto complessivo
+   if(spr!=null){z.sp=z.sp||{};const q=z.sp[src.name]||[0,0];q[0]+=spr;q[1]++;z.sp[src.name]=q}
    const e=z.s[src.name]||[0,0];e[0]+=sc*wt;e[1]+=wt;z.s[src.name]=e;got++;
    if(sw!=null){z.sw=z.sw||{};const q=z.sw[src.name]||[0,0];q[0]+=sw;q[1]++;z.sw[src.name]=q}
    if(stt!=null){z.st=z.st||{};const q=z.st[src.name]||[0,0];q[0]+=stt;q[1]++;z.st[src.name]=q}
@@ -2173,7 +2178,16 @@ async function sendObs(pos,sel,ex,w,t,u,pr){
  }catch(e){}
 }
 /* segnalazione recente vicino al luogo che stai guardando (ultime 2 ore, entro 3 km) */
-function obsNear(p){if(!p)return null;return oss.find(x=>Date.now()-x.at<2*3600*1000&&km(p.lat,p.lon,x.lat,x.lon)<=3)||null}
+function obsNear(p){if(!p)return null;return oss.find(x=>x.c&&Date.now()-x.at<2*3600*1000&&km(p.lat,p.lon,x.lat,x.lon)<=3)||null}
+/* il tuo barometro: tendenza tra le ultime due letture (da 1,5 a 6 ore di distanza), riportata a 3 ore. Conta la variazione, non il valore: la taratura non importa */
+function baroTrend(p){if(!p)return null;const r=oss.filter(x=>x.p!=null&&km(p.lat,p.lon,x.lat,x.lon)<=5);if(!r.length)return null;const a=r[0];if(Date.now()-a.at>3*3600e3)return null;
+ const b=r.find(x=>a.at-x.at>=1.5*3600e3&&a.at-x.at<=6*3600e3);if(!b)return null;const d3=(a.p-b.p)*3*3600e3/(a.at-b.at);
+ const tx=d3<=-3?['⬇️','in calo rapido','perturbazione in arrivo: pioggia o vento probabili nelle prossime 6–12 ore']:d3<=-1?['↘️','in calo','tempo in lento peggioramento']:d3>=3?['⬆️','in salita rapida','miglioramento in arrivo, possibile vento']:d3>=1?['↗️','in salita','tempo in miglioramento']:['➡️','stabile','il tempo dovrebbe restare com\'è'];
+ return{d3,a,b,ic:tx[0],tr:tx[1],say:tx[2]}}
+function baroBox(){const t=baroTrend(place);if(!t||!data)return'';let warn='';
+ try{if(t.d3<=-3){const now=new Date();let wet=0;for(let k=0;k<6;k++){const d=new Date(+now+k*3600e3),{agg}=aggRange(ld(d),d.getHours(),d.getHours()+1);if(agg&&agg.pRain>=.4)wet++}
+  if(!wet)warn='<br>⚠️ Le fonti non vedono pioggia nelle prossime 6 ore: potrebbero sottovalutare il peggioramento.'}}catch(e){}
+ return`<div class="obbox"><b>🧭 Il tuo barometro: ${t.ic} ${t.tr} (${t.d3>0?'+':''}${t.d3.toFixed(1).replace('.',',')} hPa in 3 ore)</b><small>${t.say}.${warn}</small></div>`}
 function obsLevel(r){if(!r)return 0;const o=OBS.find(x=>x.k===r.c)||{};let l=o.r>=3||o.t||o.s?3:o.r>=2?2:0;if(r.x.includes('grandine')||r.x.includes('allagate'))l=3;
  else if(r.x.includes('vento')||r.w===2)l=Math.max(l,2);if(r.w===3)l=3;return l}
 function obsBox(){
@@ -2186,12 +2200,12 @@ function obsBox(){
 }
 /* pagella: finestra con i voti, il peso nelle previsioni, esporta e importa */
 /* codice della pagella (coordinate a circa 1 km) e importazione, da testo o da file */
-function pagCode(){return 'MPPAG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(pag.map(z=>({lat:+z.lat.toFixed(2),lon:+z.lon.toFixed(2),name:z.name||'',n:z.n,s:z.s,...(z.sw?{sw:z.sw}:{}),...(z.st?{st:z.st}:{}),...(z.su?{su:z.su}:{}),upd:z.upd||0}))))))}
+function pagCode(){return 'MPPAG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(pag.map(z=>({lat:+z.lat.toFixed(2),lon:+z.lon.toFixed(2),name:z.name||'',n:z.n,s:z.s,...(z.sw?{sw:z.sw}:{}),...(z.st?{st:z.st}:{}),...(z.su?{su:z.su}:{}),...(z.sp?{sp:z.sp}:{}),upd:z.upd||0}))))))}
 function pagImport(txt){const m=String(txt||'').match(/MPPAG1:[A-Za-z0-9+\/=]+/);
  try{if(!m)throw 0;const arr=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(7)))));if(!Array.isArray(arr))throw 0;let k=0;
   for(const z of arr){if(typeof z.lat!=='number'||!z.s)continue;const mine=pagZone(z.lat,z.lon);
-   if(mine&&km(mine.lat,mine.lon,z.lat,z.lon)<=5){if((z.n||0)>=(mine.n||0)){mine.s=z.s;mine.sw=z.sw;mine.st=z.st;mine.su=z.su;mine.n=z.n;mine.upd=z.upd;delete mine.seed;if(z.name)mine.name=z.name}}
-   else pag.push({lat:z.lat,lon:z.lon,name:z.name||'',n:z.n||0,s:z.s,sw:z.sw,st:z.st,su:z.su,upd:z.upd||0});k++}
+   if(mine&&km(mine.lat,mine.lon,z.lat,z.lon)<=5){if((z.n||0)>=(mine.n||0)){mine.s=z.s;mine.sw=z.sw;mine.st=z.st;mine.su=z.su;mine.sp=z.sp;mine.n=z.n;mine.upd=z.upd;delete mine.seed;if(z.name)mine.name=z.name}}
+   else pag.push({lat:z.lat,lon:z.lon,name:z.name||'',n:z.n||0,s:z.s,sw:z.sw,st:z.st,su:z.su,sp:z.sp,upd:z.upd||0});k++}
   store.set('pag',pag);if(data)applyW(data.sources,data.place.lat,data.place.lon);alertCache=null;render();pagBackup();toast(`🏅 Pagella importata (${k} zon${k===1?'a':'e'})`);return true
  }catch(e){toast('Codice non valido: deve contenere il codice che inizia con MPPAG1:');return false}}
 /* copia automatica (Android): Documenti/MeteoPeppe/MeteoPeppe_pagella_AAAA-MM-GG_hh-mm-ss.txt, ultime 10 copie */
@@ -2214,7 +2228,7 @@ function openPag(){
   ${z?(()=>{const ef=pagEff(z),pc=Math.min(100,Math.round(100*ef/PAG_FULL)),hardToday=oss.some(x=>x.hard&&new Date(x.at).toDateString()===new Date().toDateString()&&km(x.lat,x.lon,z.lat,z.lon)<=PAG_KM);
    return`${z.seed?`<p class="pgseed">🤝 Pagella di partenza: esperienza di Peppe (${z.seed} segnalazioni)${z.n>z.seed?` + ${z.n-z.seed} tue`:''}. Le tue segnalazioni si aggiungono.</p>`:''}<div class="pgaff"><b>📈 Affidabilità della pagella: ${Math.round(ef)} su ${PAG_FULL}</b><div class="bar"><i style="width:${pc}%"></i></div>${z.n<PAG_MIN?`Comincia a pesare dopo ${PAG_MIN} segnalazioni.`:pc<100?`Per ora pesa il ${pc}% di quanto peserà a ${PAG_FULL} segnalazioni.`:'Pesa del tutto sulle previsioni.'}${hardToday?'<br><span class="pgday">⚡ Oggi è un giorno difficile: le tue segnalazioni valgono doppio</span>':''}</div>`})():''}
   ${st.length?`<p class="note">Più la barra è lunga, più quella fonte ci ha azzeccato qui rispetto a quello che hai visto tu.${z.n<PAG_MIN?` Ancora ${PAG_MIN-z.n} segnalazion${PAG_MIN-z.n===1?'e':'i'} e la pagella comincia a pesare le previsioni.`:''}</p>
-   <div class="pgl">${st.map(x=>`<div class="pgr"><b>${esc(x.name)}</b><span class="pgb"><i style="width:${Math.round(x.v*100)}%;background:${x.v>=.7?'#3fa56b':x.v>=.5?'#e0b100':'#f28c28'}"></i></span><em>${Math.round(x.v*100)}%</em>${x.w!=null||x.t!=null||x.u!=null?`<small class="pgsub">${[x.w!=null?'💨 vento '+Math.round(x.w*100)+'%':'',x.t!=null?'🌡️ temperatura '+Math.round(x.t*100)+'%':'',x.u!=null?'💧 umidità '+Math.round(x.u*100)+'%':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('')}</div>`
+   <div class="pgl">${st.map(x=>`<div class="pgr"><b>${esc(x.name)}</b><span class="pgb"><i style="width:${Math.round(x.v*100)}%;background:${x.v>=.7?'#3fa56b':x.v>=.5?'#e0b100':'#f28c28'}"></i></span><em>${Math.round(x.v*100)}%</em>${x.w!=null||x.t!=null||x.u!=null||x.p!=null?`<small class="pgsub">${[x.w!=null?'💨 vento '+Math.round(x.w*100)+'%':'',x.t!=null?'🌡️ temperatura '+Math.round(x.t*100)+'%':'',x.u!=null?'💧 umidità '+Math.round(x.u*100)+'%':'',x.p!=null?'🧭 pressione '+Math.round(x.p*100)+'%':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('')}</div>`
   :(window.MP_WEB&&!window.MP_IOS?`<p class="note">Sul computer le segnalazioni non si fanno (la posizione non è abbastanza precisa). Fai le segnalazioni con <b>👁️</b> sul telefono, poi lì tocca <b>📤 Esporta la pagella</b> e qui <b>📥 Importa</b>: il computer peserà le fonti come il telefono.</p>`:`<p class="note">Qui non ci sono ancora segnalazioni. Quando vedi che tempo fa, tocca <b>👁️</b> in alto: dopo ${PAG_MIN} segnalazioni la pagella comincia a dare più peso alle fonti che ci azzeccano nella tua zona.</p>`)}
   <label class="pchk"><input type="checkbox" id="pgon" ${pagOn?'checked':''}> <span><b>Dai più peso alle fonti più precise qui</b><br><small>la media delle previsioni pesa di più chi ha la pagella migliore (entro ${PAG_KM} km dalle tue segnalazioni)</small></span></label>
   <div class="pgio"><button id="pgexp">📤 Esporta la pagella</button><button id="pgimp">📥 Importa</button></div>
